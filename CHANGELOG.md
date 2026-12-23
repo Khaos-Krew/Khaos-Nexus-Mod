@@ -7,7 +7,8 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 ### First hour
 - Natural gates near E and D hunters lean toward E and D. About 55% of old rolls were above E.
 - A solo hunter can open a gate one rank above their own. Higher gates still need a party.
-- A refused gate says where the last E gate was, or when the next natural gate can spawn.
+- Early E and D gates stay soloable. Natural gates near a new hunter roll only E or D.
+- A refused gate says why it refused and where the last E or D gate was, or when the next natural gate can spawn.
 - Hunter's Path advancements cover the starter card, class pick, first E clear and rank D.
 - Villages staff a Guild Clerk at a Guild Desk.
 - Guild Desk and Guild Clerk shops buy Nexus Tokens for food, Rift Essence and Rift Cores.

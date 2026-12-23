@@ -57,15 +57,17 @@ public final class GateWorldSpawner {
         return false;
     }
 
-    /** Tells a refused hunter where the last E gate was, or when the next natural gate can appear. */
+    /** Tells a refused hunter where the last early gate was, or when the next natural gate can appear. */
     public static Component refusalHint(ServerPlayer player) {
         ServerLevel overworld = player.server.overworld();
         GateSpawnData data = GateSpawnData.get(overworld);
-        BlockPos lastE = data.lastEGate();
-        if (lastE != null && overworld.getBlockState(lastE).is(ModRegistries.NEXUS_GATE.get())
-                && overworld.getBlockEntity(lastE) instanceof NexusGateBlockEntity gate
-                && !gate.isClosed() && gate.getRank() == GateRank.E) {
-            return Component.translatable("khaosnexus.gate.rank_locked_last_e", lastE.getX(), lastE.getY(), lastE.getZ());
+        BlockPos lastEarly = data.lastEarlyGate();
+        if (lastEarly != null && overworld.getBlockState(lastEarly).is(ModRegistries.NEXUS_GATE.get())
+                && overworld.getBlockEntity(lastEarly) instanceof NexusGateBlockEntity gate
+                && !gate.isClosed() && gate.getRank().ordinal() <= GateRank.D.ordinal()) {
+            return Component.translatable("khaosnexus.gate.rank_locked_last_early",
+                    Component.translatable(gate.getRank().translationKey()),
+                    lastEarly.getX(), lastEarly.getY(), lastEarly.getZ());
         }
         long day = overworld.getDayTime() / 24000L;
         if (!data.hasRoom(day, Config.NATURAL_SPAWNS_PER_DAY.get())) {

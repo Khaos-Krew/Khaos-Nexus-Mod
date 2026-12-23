@@ -200,6 +200,9 @@ public class NexusGateBlockEntity extends BlockEntity implements software.bernie
         }
         if (this.closed || this.getBlockState().getValue(NexusGateBlock.CLOSED)) {
             player.displayClientMessage(Component.translatable("khaosnexus.gate.closed"), false);
+            if (player instanceof ServerPlayer serverPlayer) {
+                player.displayClientMessage(GateWorldSpawner.refusalHint(serverPlayer), false);
+            }
             return InteractionResult.FAIL;
         }
         if (player instanceof ServerPlayer serverPlayer && !HunterAccess.canOpen(serverPlayer, this.rank)) {
@@ -212,6 +215,7 @@ public class NexusGateBlockEntity extends BlockEntity implements software.bernie
         }
         if (this.ss && player instanceof ServerPlayer sp && !com.khaoskrew.khaosnexus.endgame.Prestige.canOpenSS(sp)) {
             player.displayClientMessage(Component.translatable("khaosnexus.gate.ss_locked"), false);
+            player.displayClientMessage(Component.translatable("khaosnexus.gate.ss_locked_help"), false);
             return InteractionResult.FAIL;
         }
         this.expireStaleDungeon(server);

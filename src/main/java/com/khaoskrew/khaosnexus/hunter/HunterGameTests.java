@@ -89,10 +89,26 @@ public class HunterGameTests {
         helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
         helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
         gate = helper.getBlockEntity(GATE);
+        gate.setRank(GateRank.E);
+        helper.useBlock(GATE, player);
+        if (!gate.isActive()) {
+            helper.fail("an E-rank hunter could not open an E gate alone");
+        }
+        helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
+        gate = helper.getBlockEntity(GATE);
         gate.setRank(GateRank.D);
         helper.useBlock(GATE, player);
         if (!gate.isActive()) {
             helper.fail("an E-rank hunter could not open a D gate alone");
+        }
+        helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
+        gate = helper.getBlockEntity(GATE);
+        gate.setRank(GateRank.C);
+        helper.useBlock(GATE, player);
+        if (gate.isActive()) {
+            helper.fail("an E-rank hunter opened a C gate alone");
         }
         helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
         helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
@@ -103,6 +119,22 @@ public class HunterGameTests {
         if (!gate.isActive()) {
             helper.fail("an S-rank hunter could not open an S gate");
         }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void earlyNaturalGatesStaySoloable(GameTestHelper helper) {
+        var random = helper.getLevel().getRandom();
+        for (int i = 0; i < 200; i++) {
+            GateRank rolled = GateRank.roll(random, GateRank.E);
+            helper.assertTrue(rolled == GateRank.E || rolled == GateRank.D, "early natural gates stay E or D, got " + rolled);
+        }
+        ServerPlayer hunter = helper.makeMockServerPlayerInLevel();
+        hunter.setGameMode(GameType.SURVIVAL);
+        HunterRanks.setXp(hunter, 0);
+        helper.assertTrue(HunterAccess.canOpen(hunter, GateRank.E), "solo E hunter opens an E gate");
+        helper.assertTrue(HunterAccess.canOpen(hunter, GateRank.D), "solo E hunter opens a D gate");
+        helper.assertFalse(HunterAccess.canOpen(hunter, GateRank.C), "solo E hunter still needs a party for C");
         helper.succeed();
     }
 

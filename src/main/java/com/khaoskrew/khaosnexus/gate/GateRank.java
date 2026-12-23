@@ -68,12 +68,13 @@ public enum GateRank {
         for (GateRank rank : values()) {
             int weight = Math.max(0, rank.tuning.weight.get());
             if (hunter != null && hunter.ordinal() <= D.ordinal()) {
+                // Early hunters only get E or D natural gates, so a solo first hour stays openable.
                 if (rank == E) {
                     weight *= 3;
                 } else if (rank == D) {
                     weight *= 2;
                 } else {
-                    weight = Math.max(0, weight / 3);
+                    weight = 0;
                 }
             } else if (hunter != null && rank.ordinal() > hunter.ordinal() + 1) {
                 weight = Math.max(0, weight / 2);

@@ -20,6 +20,10 @@ public final class HunterAccess {
         if (hunter >= gate) {
             return true;
         }
+        // Early E and D gates stay soloable. A new hunter can open them without a second player.
+        if (gateRank.ordinal() <= GateRank.D.ordinal()) {
+            return true;
+        }
         // A solo hunter may open a gate one rank above their own.
         if (gate <= hunter + Config.GATE_SOLO_RANK_GRACE.get()) {
             return true;

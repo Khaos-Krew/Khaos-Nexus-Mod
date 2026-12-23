@@ -45,7 +45,7 @@ Everything is in `khaosnexus-server.toml`. The post-S content is in the `[endgam
 
 ## How to play
 1. You receive a Hunter Card on first join. Use it (or press J) to open your profile, then pick a class (O). Lost the card? Craft one (book + paper + emerald) or buy one from a Guild Clerk.
-2. Follow the Hunter's Path advancements. Find a Nexus Gate. Right-click it to start the wave, or step inside to enter its dungeon. A refusal tells you where the last E gate was, or when the next natural gate can spawn.
+2. Follow the Hunter's Path advancements. Find a Nexus Gate. Right-click it to start the wave, or step inside to enter its dungeon. A new solo hunter can open E and D gates. A refusal says why and where the last E or D gate was, or when the next natural gate can spawn.
 3. Earn hunter XP to rank up and gain skill points. Spend them on the Hunter Card's Skills tab (J). Spend Nexus Tokens at a Guild Desk or Guild Clerk.
 4. At any time, use `/khaosnexus spire enter` (or a Spire Gate block) to start climbing the tower.
 5. After clearing Spire floor 8, sneak-use a Spire Gate to enter the Underthrone and start the Hollow Crown path.

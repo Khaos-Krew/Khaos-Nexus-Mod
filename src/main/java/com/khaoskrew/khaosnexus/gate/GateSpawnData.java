@@ -22,6 +22,10 @@ public final class GateSpawnData extends SavedData {
     private int lastEX;
     private int lastEY;
     private int lastEZ;
+    private boolean hasLastEarly;
+    private int lastEarlyX;
+    private int lastEarlyY;
+    private int lastEarlyZ;
 
     public static GateSpawnData get(ServerLevel overworld) {
         return overworld.getDataStorage().computeIfAbsent(new Factory<>(GateSpawnData::new, GateSpawnData::load), ID);
@@ -36,6 +40,10 @@ public final class GateSpawnData extends SavedData {
         data.lastEX = tag.getInt("LastEX");
         data.lastEY = tag.getInt("LastEY");
         data.lastEZ = tag.getInt("LastEZ");
+        data.hasLastEarly = tag.contains("HasLastEarly") ? tag.getBoolean("HasLastEarly") : data.hasLastE;
+        data.lastEarlyX = tag.contains("LastEarlyX") ? tag.getInt("LastEarlyX") : data.lastEX;
+        data.lastEarlyY = tag.contains("LastEarlyY") ? tag.getInt("LastEarlyY") : data.lastEY;
+        data.lastEarlyZ = tag.contains("LastEarlyZ") ? tag.getInt("LastEarlyZ") : data.lastEZ;
         return data;
     }
 
@@ -63,6 +71,7 @@ public final class GateSpawnData extends SavedData {
             this.lastEY = pos.getY();
             this.lastEZ = pos.getZ();
         }
+        rememberEarly(pos, rank);
         this.setDirty();
     }
 
@@ -72,7 +81,17 @@ public final class GateSpawnData extends SavedData {
             this.lastEX = pos.getX();
             this.lastEY = pos.getY();
             this.lastEZ = pos.getZ();
-            this.setDirty();
+        }
+        rememberEarly(pos, rank);
+        this.setDirty();
+    }
+
+    private void rememberEarly(BlockPos pos, GateRank rank) {
+        if (pos != null && rank != null && rank.ordinal() <= GateRank.D.ordinal()) {
+            this.hasLastEarly = true;
+            this.lastEarlyX = pos.getX();
+            this.lastEarlyY = pos.getY();
+            this.lastEarlyZ = pos.getZ();
         }
     }
 
@@ -88,6 +107,13 @@ public final class GateSpawnData extends SavedData {
         return this.hasLastE ? new BlockPos(this.lastEX, this.lastEY, this.lastEZ) : null;
     }
 
+    public BlockPos lastEarlyGate() {
+        if (this.hasLastEarly) {
+            return new BlockPos(this.lastEarlyX, this.lastEarlyY, this.lastEarlyZ);
+        }
+        return lastEGate();
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putLong("Day", this.day);
@@ -97,6 +123,10 @@ public final class GateSpawnData extends SavedData {
         tag.putInt("LastEX", this.lastEX);
         tag.putInt("LastEY", this.lastEY);
         tag.putInt("LastEZ", this.lastEZ);
+        tag.putBoolean("HasLastEarly", this.hasLastEarly);
+        tag.putInt("LastEarlyX", this.lastEarlyX);
+        tag.putInt("LastEarlyY", this.lastEarlyY);
+        tag.putInt("LastEarlyZ", this.lastEarlyZ);
         return tag;
     }
 }
