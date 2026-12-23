@@ -8,10 +8,6 @@
   "required_mods": [
     "create"
   ],
-  "pools": {
-    "linear": "khaosnexus:dungeon/create_subway/linear/start",
-    "branching": "khaosnexus:dungeon/create_subway/branching/start"
-  },
   "palette": {
     "minecraft:polished_blackstone_bricks": "create:cut_andesite_bricks",
     "minecraft:cracked_polished_blackstone_bricks": "create:cut_andesite",

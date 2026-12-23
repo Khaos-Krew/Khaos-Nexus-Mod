@@ -23,6 +23,12 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Gate and Spire bosses drop Crown Shards for rank A hunters and above.
 - The Hollow Crown seal opens for rank S hunters.
 
+### Remaining theme rooms and props
+- Corrupted Cathedral, Crystal Cavern and Frostmaw Den have unique E/D rooms and can appear from rank E.
+- Raid Altar, Personal Loot and Spire Gate textures now have carved stone, wood grain, rivets and glass detail.
+- Overgrown Ruin thorns now apply a short poison pulse.
+- Create Subway no longer points at missing dungeon pools.
+
 ### Remaining first-hour and arena work
 - Sunken Temple, Void Sanctum and Sculk Hollow have unique E/D rooms and can appear from rank E.
 - The Hollow King is kept on the throne-room floor and inside the pillar ring.

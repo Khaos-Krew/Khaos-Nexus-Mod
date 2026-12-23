@@ -32,6 +32,8 @@ public class ThemeGameTests {
         helper.setBlock(new net.minecraft.core.BlockPos(1, 2, 1), net.minecraft.world.level.block.Blocks.AIR);
         ThemeHazards.apply(p, "void");
         helper.assertTrue(p.hasEffect(MobEffects.DARKNESS), "void gives darkness");
+        ThemeHazards.apply(p, "thorns");
+        helper.assertTrue(p.hasEffect(MobEffects.POISON), "thorns gives poison");
         RiftBoss b = (RiftBoss) helper.spawn(ModEntities.SPIRE_GUARDIAN.get(), 1, 2, 1);
         helper.assertTrue(!b.inCombatStance(), "sheathed boss uses the calm loops");
         helper.succeed();

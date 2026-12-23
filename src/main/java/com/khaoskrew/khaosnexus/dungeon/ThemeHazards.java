@@ -74,6 +74,7 @@ public final class ThemeHazards {
             case "damp" -> { if (!warded(p)) give(p, MobEffects.DIG_SLOWDOWN, 120); }
             case "void" -> give(p, MobEffects.DARKNESS, 50);
             case "spores" -> give(p, MobEffects.WEAKNESS, 120);
+            case "thorns" -> give(p, MobEffects.POISON, 60);
             default -> { }
         }
     }

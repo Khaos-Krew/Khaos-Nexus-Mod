@@ -56,55 +56,113 @@ def noise_fill(px, base, alt, seed, chance=0.18):
             px[y][x] = alt if r.random() < chance else base
 
 
+def shade(color, delta):
+    return tuple(max(0, min(255, c + delta)) if i < 3 else c for i, c in enumerate(color))
+
+
 def textures():
-    # Raid altar: dark stone with a crimson bowl, gold rim. No occult marks.
-    altar = fill_tex(16, 16, (48, 42, 46, 255))
-    noise_fill(altar, (48, 42, 46, 255), (62, 54, 58, 255), 11)
-    rect(altar, 2, 2, 13, 13, (92, 28, 32, 255))
-    rect(altar, 4, 4, 11, 11, (168, 42, 38, 255))
-    rect(altar, 6, 6, 9, 9, (232, 168, 64, 255))
+    # Raid altar: carved dark stone, crimson basin, gold rim, corner rivets. No occult marks.
+    altar = fill_tex(16, 16, (42, 36, 40, 255))
+    noise_fill(altar, (42, 36, 40, 255), (58, 50, 54, 255), 11, 0.28)
+    for y in range(16):
+        put(altar, 0, y, (28, 24, 28, 255))
+        put(altar, 15, y, (72, 64, 68, 255))
+    for x in range(16):
+        put(altar, x, 0, (78, 70, 74, 255))
+        put(altar, x, 15, (26, 22, 26, 255))
+    rect(altar, 2, 3, 13, 12, (86, 24, 28, 255))
+    rect(altar, 3, 4, 12, 11, (148, 36, 34, 255))
+    rect(altar, 4, 5, 11, 10, (188, 48, 40, 255))
+    rect(altar, 6, 6, 9, 9, (228, 168, 62, 255))
+    put(altar, 7, 7, (255, 220, 120, 255))
+    put(altar, 8, 8, (196, 132, 42, 255))
+    for x, y in [(1, 1), (14, 1), (1, 14), (14, 14)]:
+        put(altar, x, y, (196, 168, 78, 255))
+        put(altar, x, y + (1 if y == 1 else -1), (120, 96, 42, 255))
     write_png(os.path.join(ASSETS, "textures", "block", "raid_altar.png"), altar)
 
-    altar_top = fill_tex(16, 16, (56, 48, 50, 255))
-    rect(altar_top, 1, 1, 14, 14, (120, 32, 36, 255))
-    rect(altar_top, 3, 3, 12, 12, (196, 54, 42, 255))
+    altar_top = fill_tex(16, 16, (50, 44, 48, 255))
+    noise_fill(altar_top, (50, 44, 48, 255), (64, 56, 60, 255), 12, 0.22)
+    rect(altar_top, 1, 1, 14, 14, (96, 28, 32, 255))
+    rect(altar_top, 2, 2, 13, 13, (168, 42, 38, 255))
+    rect(altar_top, 4, 4, 11, 11, (206, 62, 48, 255))
     rect(altar_top, 6, 6, 9, 9, (244, 196, 86, 255))
+    put(altar_top, 7, 7, (255, 232, 150, 255))
+    for x, y in [(2, 2), (13, 2), (2, 13), (13, 13)]:
+        put(altar_top, x, y, (212, 176, 82, 255))
     write_png(os.path.join(ASSETS, "textures", "block", "raid_altar_top.png"), altar_top)
 
-    # Personal loot chest: oak body, brass bands, hunter-gold latch.
-    chest = fill_tex(16, 16, (122, 82, 42, 255))
-    noise_fill(chest, (122, 82, 42, 255), (104, 68, 34, 255), 21, 0.22)
-    rect(chest, 0, 0, 15, 1, (168, 132, 58, 255))
-    rect(chest, 0, 14, 15, 15, (168, 132, 58, 255))
-    rect(chest, 0, 7, 15, 8, (168, 132, 58, 255))
-    rect(chest, 7, 6, 8, 10, (220, 184, 72, 255))
+    # Personal loot chest: plank grain, brass bands, rivets, latch and keyhole.
+    chest = fill_tex(16, 16, (118, 78, 40, 255))
+    r = random.Random(21)
+    for y in range(16):
+        plank = (132, 88, 46, 255) if (y // 4) % 2 == 0 else (108, 70, 36, 255)
+        for x in range(16):
+            chest[y][x] = shade(plank, r.randint(-10, 8))
+        put(chest, 0, y, (78, 50, 26, 255))
+        put(chest, 15, y, (156, 108, 58, 255))
+    rect(chest, 0, 0, 15, 1, (176, 138, 62, 255))
+    rect(chest, 0, 14, 15, 15, (148, 112, 48, 255))
+    rect(chest, 0, 7, 15, 8, (186, 146, 66, 255))
+    for x in (2, 7, 13):
+        put(chest, x, 0, (220, 188, 92, 255))
+        put(chest, x, 7, (220, 188, 92, 255))
+        put(chest, x, 15, (120, 90, 40, 255))
+    rect(chest, 6, 6, 9, 10, (206, 168, 70, 255))
+    rect(chest, 7, 7, 8, 9, (92, 64, 28, 255))
+    put(chest, 7, 8, (36, 28, 18, 255))
     write_png(os.path.join(ASSETS, "textures", "block", "personal_loot.png"), chest)
 
     chest_top = fill_tex(16, 16, (138, 94, 48, 255))
-    rect(chest_top, 0, 0, 15, 15, (138, 94, 48, 255))
-    rect(chest_top, 1, 1, 14, 14, (156, 108, 54, 255))
-    rect(chest_top, 0, 7, 15, 8, (176, 138, 62, 255))
+    r = random.Random(22)
+    for y in range(16):
+        for x in range(16):
+            chest_top[y][x] = shade((146, 100, 52, 255) if x < 8 else (128, 86, 44, 255), r.randint(-8, 8))
+    rect(chest_top, 0, 0, 15, 0, (176, 138, 62, 255))
+    rect(chest_top, 0, 15, 15, 15, (120, 90, 40, 255))
+    rect(chest_top, 0, 7, 15, 8, (186, 146, 66, 255))
+    put(chest_top, 7, 7, (220, 188, 92, 255))
+    put(chest_top, 8, 8, (92, 64, 28, 255))
     write_png(os.path.join(ASSETS, "textures", "block", "personal_loot_top.png"), chest_top)
 
-    # Spire Gate: deep blue stone, silver frame, cyan core.
-    gate = fill_tex(16, 16, (28, 42, 78, 255))
-    noise_fill(gate, (28, 42, 78, 255), (36, 54, 96, 255), 31)
-    rect(gate, 0, 0, 15, 0, (186, 198, 214, 255))
-    rect(gate, 0, 15, 15, 15, (186, 198, 214, 255))
-    rect(gate, 0, 0, 0, 15, (186, 198, 214, 255))
-    rect(gate, 15, 0, 15, 15, (186, 198, 214, 255))
-    rect(gate, 5, 3, 10, 12, (64, 196, 214, 255))
-    rect(gate, 6, 4, 9, 11, (168, 236, 244, 255))
+    # Spire Gate: carved blue stone, silver frame, rivets, cyan rift glass.
+    gate = fill_tex(16, 16, (24, 38, 72, 255))
+    noise_fill(gate, (24, 38, 72, 255), (34, 52, 92, 255), 31, 0.26)
+    for y in range(16):
+        put(gate, 0, y, (168, 180, 198, 255))
+        put(gate, 1, y, (92, 108, 132, 255))
+        put(gate, 14, y, (92, 108, 132, 255))
+        put(gate, 15, y, (206, 214, 226, 255))
+    for x in range(16):
+        put(gate, x, 0, (206, 214, 226, 255))
+        put(gate, x, 1, (92, 108, 132, 255))
+        put(gate, x, 14, (72, 86, 110, 255))
+        put(gate, x, 15, (168, 180, 198, 255))
+    rect(gate, 4, 3, 11, 12, (36, 92, 128, 255))
+    rect(gate, 5, 4, 10, 11, (64, 176, 204, 255))
+    rect(gate, 6, 5, 9, 10, (148, 228, 238, 255))
+    put(gate, 7, 6, (220, 248, 252, 255))
+    put(gate, 8, 9, (88, 196, 214, 255))
+    for x, y in [(1, 1), (14, 1), (1, 14), (14, 14), (7, 1), (8, 14)]:
+        put(gate, x, y, (232, 236, 242, 255))
     write_png(os.path.join(ASSETS, "textures", "block", "spire_gate.png"), gate)
 
-    gate_top = fill_tex(16, 16, (24, 36, 68, 255))
-    rect(gate_top, 2, 2, 13, 13, (48, 92, 140, 255))
-    rect(gate_top, 5, 5, 10, 10, (96, 214, 226, 255))
+    gate_top = fill_tex(16, 16, (22, 34, 64, 255))
+    noise_fill(gate_top, (22, 34, 64, 255), (32, 48, 84, 255), 32, 0.2)
+    rect(gate_top, 1, 1, 14, 14, (48, 92, 140, 255))
+    rect(gate_top, 3, 3, 12, 12, (72, 168, 196, 255))
+    rect(gate_top, 5, 5, 10, 10, (148, 228, 238, 255))
+    put(gate_top, 7, 7, (230, 250, 252, 255))
     write_png(os.path.join(ASSETS, "textures", "block", "spire_gate_top.png"), gate_top)
 
-    portal = fill_tex(16, 16, (18, 28, 52, 180))
-    rect(portal, 2, 1, 13, 14, (42, 168, 196, 200))
-    rect(portal, 4, 3, 11, 12, (120, 226, 236, 220))
+    portal = fill_tex(16, 16, (16, 26, 48, 160))
+    for y in range(16):
+        for x in range(16):
+            wave = 18 if (x + y) % 3 == 0 else 0
+            portal[y][x] = (28 + wave, 120 + wave, 156 + wave // 2, 190)
+    rect(portal, 3, 2, 12, 13, (72, 196, 214, 210))
+    rect(portal, 5, 4, 10, 11, (168, 236, 244, 230))
+    put(portal, 7, 7, (236, 252, 255, 240))
     write_png(os.path.join(ASSETS, "textures", "block", "spire_portal.png"), portal)
 
 
@@ -274,6 +332,36 @@ THEMES = {
         "light": "minecraft:soul_lantern[hanging=true]",
         "trim": "minecraft:ochre_froglight",
         "seed": 70,
+    },
+    "corrupted_cathedral": {
+        "wall": ["minecraft:deepslate_bricks"] * 5 + ["minecraft:cracked_deepslate_bricks", "minecraft:gilded_blackstone"],
+        "floor": ["minecraft:polished_deepslate"] * 4 + ["minecraft:sculk"],
+        "ceil": "minecraft:deepslate_bricks",
+        "pillar": "minecraft:crying_obsidian",
+        "accent": "minecraft:soul_lantern",
+        "light": "minecraft:soul_lantern[hanging=true]",
+        "trim": "minecraft:gilded_blackstone",
+        "seed": 80,
+    },
+    "crystal_cavern": {
+        "wall": ["minecraft:calcite"] * 5 + ["minecraft:smooth_basalt", "minecraft:tuff"],
+        "floor": ["minecraft:tuff_bricks"] * 4 + ["minecraft:tuff"],
+        "ceil": "minecraft:calcite",
+        "pillar": "minecraft:amethyst_block",
+        "accent": "minecraft:budding_amethyst",
+        "light": "minecraft:pearlescent_froglight",
+        "trim": "minecraft:amethyst_block",
+        "seed": 90,
+    },
+    "frostmaw_den": {
+        "wall": ["minecraft:packed_ice"] * 5 + ["minecraft:blue_ice", "minecraft:snow_block"],
+        "floor": ["minecraft:packed_ice"] * 4 + ["minecraft:snow_block"],
+        "ceil": "minecraft:blue_ice",
+        "pillar": "minecraft:blue_ice",
+        "accent": "minecraft:sea_lantern",
+        "light": "minecraft:soul_lantern[hanging=true]",
+        "trim": "minecraft:bone_block",
+        "seed": 100,
     },
 }
 
