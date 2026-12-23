@@ -356,7 +356,7 @@ public final class Config {
             .comment("FTB Chunks. Detection only.")
             .define("ftbChunks", true);
     public static final ModConfigSpec.BooleanValue COMPAT_FTB_QUESTS = SERVER_BUILDER
-            .comment("FTB Quests: hunter progress grants stages through FTB Library's stage provider (tags, KubeJS or Game Stages). No chapters are shipped.")
+            .comment("FTB Quests: hunter progress grants stages through FTB Library's stage provider (tags, KubeJS or Game Stages). A short Hunter's Path chapter is copied in when FTB Quests is installed.")
             .define("ftbQuests", true);
     public static final ModConfigSpec.BooleanValue COMPAT_CURIOS = SERVER_BUILDER
             .comment("Curios. Detection only.")

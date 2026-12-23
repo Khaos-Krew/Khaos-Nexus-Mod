@@ -50,6 +50,7 @@ public final class GuildDeskShop implements Merchant {
             player.sendMerchantOffers(menu.containerId, shop.getOffers(), 1, 0, false, false);
         }
         player.displayClientMessage(Component.translatable("khaosnexus.guild.shop_help"), true);
+        com.khaoskrew.khaosnexus.compat.ProgressHooks.guildDesk(player);
     }
 
     /** Direct purchase used by tests and as a fallback if the trade screen cannot open. */

@@ -14,6 +14,8 @@ Khaos Nexus has no hard dependency on any quest mod. Hunter's Path advancements 
 | raid_boss_killed | boss entity id | - |
 | spire_floor | floor number | floor cleared |
 | title_earned | title id | - |
+| skill_spent | - | - |
+| guild_desk | - | - |
 
 Example `data/mypack/advancement/clear_s_gate.json`:
 ```json

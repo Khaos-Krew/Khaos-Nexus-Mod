@@ -19,7 +19,8 @@ public final class HunterPathQuests {
         if (Files.exists(dest)) {
             try {
                 String existing = Files.readString(dest);
-                if (existing.contains("Open the first E Gate") && existing.contains("Visit the Guild Desk")) {
+                if (existing.contains("hunters_path/spend_skill") && existing.contains("hunters_path/visit_guild_desk")
+                        && existing.contains("khaosnexus:hunter_xp")) {
                     return;
                 }
             } catch (IOException ignored) {

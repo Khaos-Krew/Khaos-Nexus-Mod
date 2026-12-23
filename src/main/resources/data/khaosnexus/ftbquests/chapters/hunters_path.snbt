@@ -17,7 +17,7 @@
 			description: ["New hunters receive a Hunter Card on first join. Use it, or press J, to open your profile."]
 			tasks: [{
 				id: "1A2B3C4D5E6F7201"
-				type: "item"
+				type: "ftbquests:item"
 				item: { id: "khaosnexus:hunter_card" }
 			}]
 			rewards: [{
@@ -36,7 +36,7 @@
 			description: ["Find a rank E Nexus Gate and clear its wave or dungeon."]
 			tasks: [{
 				id: "1A2B3C4D5E6F7202"
-				type: "advancement"
+				type: "ftbquests:advancement"
 				advancement: "khaosnexus:hunters_path/clear_e_gate"
 			}]
 			rewards: [{
@@ -55,7 +55,8 @@
 			description: ["Open the Hunter Card Skills tab (J) and spend one skill point."]
 			tasks: [{
 				id: "1A2B3C4D5E6F7203"
-				type: "checkmark"
+				type: "ftbquests:advancement"
+				advancement: "khaosnexus:hunters_path/spend_skill"
 			}]
 			rewards: [{
 				id: "1A2B3C4D5E6F7303"
@@ -70,16 +71,16 @@
 			x: 2.0d
 			y: 2.0d
 			dependencies: ["1A2B3C4D5E6F7101"]
-			description: ["Find a Guild Desk in a village, or craft one, and use it to spend Nexus Tokens."]
+			description: ["Find a Guild Desk in a village, or craft one, and use it to open the token shop."]
 			tasks: [{
 				id: "1A2B3C4D5E6F7204"
-				type: "item"
-				item: { id: "khaosnexus:guild_desk" }
+				type: "ftbquests:advancement"
+				advancement: "khaosnexus:hunters_path/visit_guild_desk"
 			}]
 			rewards: [{
 				id: "1A2B3C4D5E6F7304"
-				type: "item"
-				item: { id: "khaosnexus:nexus_token", count: 3 }
+				type: "khaosnexus:hunter_xp"
+				amount: 5
 			}]
 		}
 	]

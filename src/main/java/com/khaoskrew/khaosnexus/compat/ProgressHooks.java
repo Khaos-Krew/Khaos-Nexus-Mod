@@ -64,6 +64,14 @@ public final class ProgressHooks {
         fire(p, "title_earned", title, 0, "title." + title);
     }
 
+    public static void skillSpent(ServerPlayer p) {
+        fire(p, "skill_spent", "", 0, "skill_spent");
+    }
+
+    public static void guildDesk(ServerPlayer p) {
+        fire(p, "guild_desk", "", 0, "guild_desk");
+    }
+
     private static boolean stagesActive() {
         return SoftCompat.FTB_QUESTS.active();
     }

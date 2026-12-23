@@ -1,0 +1,15 @@
+{
+  "parent": "khaosnexus:hunters_path/root",
+  "display": {
+    "icon": { "id": "khaosnexus:guild_desk" },
+    "title": { "translate": "advancement.khaosnexus.hunters_path.desk" },
+    "description": { "translate": "advancement.khaosnexus.hunters_path.desk.desc" },
+    "frame": "task"
+  },
+  "criteria": {
+    "desk": {
+      "trigger": "khaosnexus:hunter_event",
+      "conditions": { "event": "guild_desk" }
+    }
+  }
+}

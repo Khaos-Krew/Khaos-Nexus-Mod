@@ -203,4 +203,29 @@ public class CompatGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void huntersPathChapterAndAdvancementsLoad(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        for (String id : new String[] {"root", "choose_class", "clear_e_gate", "rank_d", "guild_shop", "spend_skill", "visit_guild_desk"}) {
+            helper.assertTrue(server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "hunters_path/" + id)) != null,
+                    "standalone Hunter's Path advancement loads: " + id);
+        }
+        helper.assertFalse(net.neoforged.fml.ModList.get().isLoaded("ftbquests"), "game tests run without FTB Quests");
+        try (var in = CompatGameTests.class.getResourceAsStream("/data/khaosnexus/ftbquests/chapters/hunters_path.snbt")) {
+            helper.assertTrue(in != null, "Hunter's Path FTB chapter is bundled");
+            String snbt = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            helper.assertTrue(snbt.contains("Take the Hunter Card"), "chapter starts with the card");
+            helper.assertTrue(snbt.contains("Open the first E Gate"), "chapter includes the first E gate");
+            helper.assertTrue(snbt.contains("Spend a skill point"), "chapter includes spending a skill point");
+            helper.assertTrue(snbt.contains("Visit the Guild Desk"), "chapter includes the Guild Desk");
+            helper.assertTrue(snbt.contains("khaosnexus:hunter_xp"), "rewards use the registered hunter_xp type");
+            helper.assertTrue(snbt.contains("hunters_path/spend_skill") && snbt.contains("hunters_path/visit_guild_desk"),
+                    "skill and desk quests use real progress advancements");
+            helper.assertFalse(snbt.contains("checkmark"), "skill spend is not a free checkmark");
+        } catch (java.io.IOException e) {
+            helper.fail("could not read Hunter's Path chapter: " + e.getMessage());
+        }
+        helper.succeed();
+    }
 }

@@ -32,7 +32,7 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Create Subway and Wroughtnaut Forge have their own entrance, combat, vault and boss rooms. Both themes stay optional.
 - Rank C and above use theme-specific branching layouts. E and D stay on the linear rooms.
 - Personal Loot opens as a personal chest screen.
-- Hunter's Path FTB chapter covers the card, first E gate, a skill point, and the Guild Desk.
+- Hunter's Path FTB chapter covers the card, first E gate, a skill point, and the Guild Desk. Skill and desk steps complete from real progress, and rewards use `khaosnexus:hunter_xp`. Standalone Hunter's Path advancements still load when FTB Quests is absent.
 - README lists every dungeon theme.
 
 ### Remaining first-hour and arena work
