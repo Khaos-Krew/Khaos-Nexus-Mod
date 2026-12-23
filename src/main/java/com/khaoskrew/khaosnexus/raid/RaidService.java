@@ -1,6 +1,8 @@
 package com.khaoskrew.khaosnexus.raid;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -13,19 +15,24 @@ import com.khaoskrew.khaosnexus.registry.ModRegistries;
 import com.khaoskrew.khaosnexus.title.Titles;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.EventHooks;
 
 public final class RaidService {
     public static final String BOSS = "khaosnexus_raid";
+    public static final String PARTY = "khaosnexus_raid_party";
     private static final Map<UUID, Map<UUID, Float>> DAMAGE = new ConcurrentHashMap<>();
+    private static final int ARENA_RADIUS = 5;
 
     private RaidService() {}
 
@@ -42,6 +49,7 @@ public final class RaidService {
         if (!(player.level() instanceof ServerLevel level)) {
             return false;
         }
+        buildArena(level, pos);
         Mob boss = com.khaoskrew.khaosnexus.mob.ModEntities.RIFT_WARDEN.get().create(level);
         if (boss == null) {
             return false;
@@ -59,6 +67,7 @@ public final class RaidService {
         boss.setCustomName(Component.translatable("khaosnexus.raid.boss"));
         boss.setPersistenceRequired();
         boss.getPersistentData().putBoolean(BOSS, true);
+        rememberParty(boss, player);
         if (!level.addFreshEntity(boss)) {
             return false;
         }
@@ -67,6 +76,57 @@ public final class RaidService {
             member.displayClientMessage(Component.translatable("khaosnexus.raid.started", size), false);
         }
         return true;
+    }
+
+    public static void rememberParty(Mob boss, ServerPlayer leader) {
+        ListTag party = new ListTag();
+        for (ServerPlayer member : PartyService.onlineMembers(leader)) {
+            party.add(StringTag.valueOf(member.getUUID().toString()));
+        }
+        if (party.isEmpty()) {
+            party.add(StringTag.valueOf(leader.getUUID().toString()));
+        }
+        boss.getPersistentData().put(PARTY, party);
+    }
+
+    /** Small contained arena around the altar so the raid stays in one fight space. */
+    public static void buildArena(ServerLevel level, BlockPos altar) {
+        BlockState floor = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
+        BlockState wall = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+        for (int x = -ARENA_RADIUS; x <= ARENA_RADIUS; x++) {
+            for (int z = -ARENA_RADIUS; z <= ARENA_RADIUS; z++) {
+                BlockPos ground = altar.offset(x, -1, z);
+                if (level.getBlockState(ground).isAir() || level.getBlockState(ground).canBeReplaced()) {
+                    level.setBlockAndUpdate(ground, floor);
+                }
+                boolean edge = Math.abs(x) == ARENA_RADIUS || Math.abs(z) == ARENA_RADIUS;
+                if (!edge) {
+                    for (int y = 0; y <= 3; y++) {
+                        BlockPos air = altar.offset(x, y, z);
+                        if (!air.equals(altar) && level.getBlockState(air).canBeReplaced()) {
+                            level.setBlockAndUpdate(air, Blocks.AIR.defaultBlockState());
+                        }
+                    }
+                    continue;
+                }
+                for (int y = 0; y <= 3; y++) {
+                    BlockPos post = altar.offset(x, y, z);
+                    if (post.equals(altar)) {
+                        continue;
+                    }
+                    if (level.getBlockState(post).isAir() || level.getBlockState(post).canBeReplaced()) {
+                        boolean corner = Math.abs(x) == ARENA_RADIUS && Math.abs(z) == ARENA_RADIUS;
+                        level.setBlockAndUpdate(post, corner || y == 3 ? wall : bars);
+                    }
+                }
+            }
+        }
+        BlockPos light = altar.offset(0, 3, 0);
+        if (level.getBlockState(light).isAir()) {
+            level.setBlockAndUpdate(altar.offset(ARENA_RADIUS, 3, 0), Blocks.LANTERN.defaultBlockState());
+            level.setBlockAndUpdate(altar.offset(-ARENA_RADIUS, 3, 0), Blocks.LANTERN.defaultBlockState());
+        }
     }
 
     public static void recordDamage(Mob boss, ServerPlayer player, float amount) {
@@ -85,9 +145,13 @@ public final class RaidService {
         if (damage == null) {
             damage = Map.of();
         }
+        Set<UUID> party = partyOf(boss, killer);
         int lockoutDays = Config.RAID_LOCKOUT_DAYS.get();
         long period = lockoutDays <= 0 ? -1L : level.getDayTime() / 24000L / lockoutDays;
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            if (!party.isEmpty() && !party.contains(player.getUUID())) {
+                continue;
+            }
             boolean dealt = damage.getOrDefault(player.getUUID(), 0.0F) > 0.0F || player == killer;
             if (!dealt) {
                 continue;
@@ -101,7 +165,7 @@ public final class RaidService {
                 profile.raidWeek = period;
             }
             HunterRanks.sync(player);
-            placeLoot(level, player);
+            placeLoot(level, player, boss.blockPosition());
             com.khaoskrew.khaosnexus.compat.ProgressHooks.raidBossKilled(player, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(boss.getType()).toString());
             Bounties.onRaidClear(player);
             Titles.unlock(player, Titles.RAID_VICTOR);
@@ -109,10 +173,31 @@ public final class RaidService {
         }
     }
 
-    private static void placeLoot(ServerLevel level, ServerPlayer player) {
+    private static Set<UUID> partyOf(Mob boss, ServerPlayer killer) {
+        Set<UUID> party = new HashSet<>();
+        ListTag tag = boss.getPersistentData().getList(PARTY, 8);
+        for (int i = 0; i < tag.size(); i++) {
+            try {
+                party.add(UUID.fromString(tag.getString(i)));
+            } catch (IllegalArgumentException ignored) {
+                // skip a bad id
+            }
+        }
+        if (party.isEmpty() && killer != null) {
+            for (ServerPlayer member : PartyService.onlineMembers(killer)) {
+                party.add(member.getUUID());
+            }
+        }
+        return party;
+    }
+
+    private static void placeLoot(ServerLevel level, ServerPlayer player, BlockPos origin) {
         BlockPos spot = player.blockPosition().relative(player.getDirection());
         if (!level.getBlockState(spot).isAir()) {
             spot = player.blockPosition().above();
+        }
+        if (!level.getBlockState(spot).isAir()) {
+            spot = origin.offset(1, 0, 0);
         }
         level.setBlockAndUpdate(spot, ModRegistries.PERSONAL_LOOT.get().defaultBlockState());
         if (level.getBlockEntity(spot) instanceof PersonalLootBlockEntity loot) {

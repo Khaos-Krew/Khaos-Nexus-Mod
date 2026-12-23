@@ -45,8 +45,8 @@ public final class HunterCard {
     public static final DeferredRegister<PoiType> POI = DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, KhaosNexus.MODID);
     public static final DeferredRegister<VillagerProfession> PROFESSIONS = DeferredRegister.create(Registries.VILLAGER_PROFESSION, KhaosNexus.MODID);
 
-    public static final DeferredBlock<Block> GUILD_DESK = BLOCKS.registerSimpleBlock("guild_desk",
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD));
+    public static final DeferredBlock<GuildDeskBlock> GUILD_DESK = BLOCKS.register("guild_desk",
+            () -> new GuildDeskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD)));
     public static final DeferredItem<BlockItem> GUILD_DESK_ITEM = ITEMS.registerSimpleBlockItem(GUILD_DESK);
     public static final DeferredItem<HunterCardItem> CARD = ITEMS.register("hunter_card",
             () -> new HunterCardItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
@@ -96,6 +96,7 @@ public final class HunterCard {
                 unlock(player);
             }
             welcome(player);
+            com.khaoskrew.khaosnexus.party.PartyService.refresh(player);
         }
     }
 
@@ -113,6 +114,19 @@ public final class HunterCard {
                 new ItemStack(Items.MAP), 12, 5, 0.05F));
         event.getTrades().get(3).add((trader, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 12),
                 new ItemStack(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get()), 6, 10, 0.05F));
+        // Early Nexus Token sink: clerks buy tokens for supplies and rift materials.
+        event.getTrades().get(1).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 2),
+                new ItemStack(Items.COOKED_BEEF, 4), 16, 2, 0.05F));
+        event.getTrades().get(2).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 3),
+                new ItemStack(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_ESSENCE.get(), 2), 12, 5, 0.05F));
+        event.getTrades().get(3).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 6),
+                new ItemStack(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_CORE.get()), 8, 10, 0.05F));
+        event.getTrades().get(4).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 8),
+                new ItemStack(Items.GOLDEN_APPLE), 6, 15, 0.05F));
     }
 
     public static final String STARTER_TAG = "khaosnexus_starter_card";

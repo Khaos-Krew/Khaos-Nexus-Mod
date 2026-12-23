@@ -1,0 +1,86 @@
+{
+	id: "1A2B3C4D5E6F7001"
+	group: ""
+	order_index: 0
+	filename: "hunters_path"
+	title: "Hunter's Path"
+	icon: "khaosnexus:hunter_card"
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "1A2B3C4D5E6F7101"
+			title: "Hold a Hunter Card"
+			icon: "khaosnexus:hunter_card"
+			x: 0.0d
+			y: 0.0d
+			description: ["New hunters receive a Hunter Card on first join. Use it, or press J, to open your profile."]
+			tasks: [{
+				id: "1A2B3C4D5E6F7201"
+				type: "item"
+				item: { id: "khaosnexus:hunter_card" }
+			}]
+			rewards: [{
+				id: "1A2B3C4D5E6F7301"
+				type: "khaosnexus:hunter_xp"
+				amount: 5
+			}]
+		}
+		{
+			id: "1A2B3C4D5E6F7102"
+			title: "Reach Hunter Rank D"
+			icon: "khaosnexus:rift_essence"
+			x: 2.0d
+			y: 0.0d
+			dependencies: ["1A2B3C4D5E6F7101"]
+			description: ["Clear E and D gates. A solo hunter can open a gate one rank above their own."]
+			tasks: [{
+				id: "1A2B3C4D5E6F7202"
+				type: "khaosnexus:hunter_rank"
+				rank: "D"
+			}]
+			rewards: [{
+				id: "1A2B3C4D5E6F7302"
+				type: "khaosnexus:hunter_xp"
+				amount: 15
+			}]
+		}
+		{
+			id: "1A2B3C4D5E6F7103"
+			title: "Reach Hunter Rank C"
+			icon: "khaosnexus:rift_core"
+			x: 4.0d
+			y: 0.0d
+			dependencies: ["1A2B3C4D5E6F7102"]
+			tasks: [{
+				id: "1A2B3C4D5E6F7203"
+				type: "khaosnexus:hunter_rank"
+				rank: "C"
+			}]
+			rewards: [{
+				id: "1A2B3C4D5E6F7303"
+				type: "item"
+				item: { id: "khaosnexus:nexus_token", count: 4 }
+			}]
+		}
+		{
+			id: "1A2B3C4D5E6F7104"
+			title: "Spend Nexus Tokens"
+			icon: "khaosnexus:nexus_token"
+			x: 2.0d
+			y: 2.0d
+			dependencies: ["1A2B3C4D5E6F7101"]
+			description: ["Guild Clerks and the Guild Desk buy Nexus Tokens for food, Rift Essence and Rift Cores."]
+			tasks: [{
+				id: "1A2B3C4D5E6F7204"
+				type: "item"
+				item: { id: "khaosnexus:nexus_token" }
+			}]
+			rewards: [{
+				id: "1A2B3C4D5E6F7304"
+				type: "xp"
+				xp: 20
+			}]
+		}
+	]
+}

@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+The Hollow Crown update, plus first-hour fixes so a solo hunter can start without a party.
+
+### First hour
+- Natural gates near E and D hunters lean toward E and D. About 55% of old rolls were above E.
+- A solo hunter can open a gate one rank above their own. Higher gates still need a party.
+- A refused gate says where the last E gate was, or when the next natural gate can spawn.
+- Hunter's Path advancements cover the starter card, class pick, first E clear and rank D.
+- Villages staff a Guild Clerk at a Guild Desk.
+- Guild Desk and Guild Clerk shops buy Nexus Tokens for food, Rift Essence and Rift Cores.
+- Docs match the starter Hunter Card.
+
+### Dungeons, raids and props
+- Rift Bastion, Frostbound Crypt, Overgrown Ruin and Scorched Forge have unique E/D entrance, combat, vault and boss rooms.
+- Raid Altar, Personal Loot and Spire Gate have their own models and textures. `spire_portal` has an item model.
+- Raids fight in a small arena around the altar. Personal loot is a chest owned by that hunter.
+
+### Hollow Crown
+- Underthrone travel opens at Spire floor 8, or with a Crown Shard.
+- Gate and Spire bosses drop Crown Shards for rank A hunters and above.
+- The Hollow Crown seal opens for rank S hunters.
+
+### Other fixes
+- Raid loot and lockout stay with the raid party.
+- Seal Gate spends Crown Shards only after the seal dungeon opens.
+- Gate access uses the live party size.
+- Dungeon returns look for a safe side of the gate.
+- Oath node costs match the four shipped nodes.
+- Version, README and changelog now say 1.2.0.
+
+Khaos Weaving and Weapon Arts are not part of this mod.
+
 ## 1.1.0 (unreleased)
 
 The 1.1 update turns on the endgame that 1.0 shipped switched off, and adds companion-mod content, a boss animation pass and new dungeon themes. Everything can still be tuned in `khaosnexus-server.toml` and through datapacks.

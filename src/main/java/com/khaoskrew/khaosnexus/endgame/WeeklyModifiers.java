@@ -116,6 +116,10 @@ public final class WeeklyModifiers {
         return v;
     }
 
+    public static double mobDamage(GateRank rank) {
+        return product(rank, Modifier::mobDamage);
+    }
+
     /** Called by GateArena.spawnMob after rank scaling. */
     public static void applyToMob(Mob mob, GateRank rank) {
         if (!applies(rank) || active().isEmpty()) {

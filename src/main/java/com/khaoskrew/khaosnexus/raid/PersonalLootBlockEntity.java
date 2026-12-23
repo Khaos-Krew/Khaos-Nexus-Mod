@@ -40,6 +40,10 @@ public class PersonalLootBlockEntity extends BlockEntity {
         return this.owner != null && this.owner.equals(player.getUUID());
     }
 
+    public boolean alreadyGiven() {
+        return this.given;
+    }
+
     public void give(Player player) {
         Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse(this.itemId)).orElse(Items.DIAMOND);
         ItemStack stack = new ItemStack(item, Math.max(1, this.count));

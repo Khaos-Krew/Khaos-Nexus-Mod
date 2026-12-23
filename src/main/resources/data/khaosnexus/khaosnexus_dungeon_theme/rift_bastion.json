@@ -5,6 +5,9 @@
   "weight": 30,
   "min_rank": "E",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/rift_bastion/linear/start"
+  },
   "decor": [
     {
       "block": "minecraft:chain",

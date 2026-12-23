@@ -28,12 +28,20 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 @EventBusSubscriber(modid = KhaosNexus.MODID)
 public final class UnderthroneService {
     public static final String ENTRY = "khaosnexus_underthrone_entry";
-    public static final int SPIRE_FLOOR = 50;
+    public static final int SPIRE_FLOOR = 8;
 
     private UnderthroneService() {}
 
+    public static int requiredFloor() {
+        try {
+            return com.khaoskrew.khaosnexus.Config.UNDERTHRONE_SPIRE_FLOOR.get();
+        } catch (IllegalStateException notLoaded) {
+            return SPIRE_FLOOR;
+        }
+    }
+
     public static boolean floorRouteOpen(ServerPlayer player) {
-        return player.isCreative() || HunterRanks.profile(player).spireBest >= SPIRE_FLOOR;
+        return player.isCreative() || HunterRanks.profile(player).spireBest >= requiredFloor();
     }
 
     public static boolean enter(ServerPlayer player) {
@@ -100,7 +108,7 @@ public final class UnderthroneService {
         }
     }
 
-    /** Gate/Spire bosses drop Crown Shards for SS/Paragon hunters (the saga currency comes from saga-tier content). */
+    /** Gate/Spire bosses drop Crown Shards for A-rank hunters and above, so survival players can open the Underthrone. */
     @SubscribeEvent
     public static void shardDrops(LivingDropsEvent event) {
         if (!(event.getEntity() instanceof Mob mob) || !mob.getTags().contains("khaosnexus_dungeon_boss")
@@ -108,7 +116,16 @@ public final class UnderthroneService {
             return;
         }
         int prestige = com.khaoskrew.khaosnexus.endgame.Prestige.level(HunterRanks.profile(killer));
-        int n = prestige <= 0 ? 0 : prestige + (mob.getPersistentData().getBoolean(SealGateBlock.SEAL_TAG) ? 2 : 0);
+        int rank = HunterRanks.rankOf(killer).ordinal();
+        int n = 0;
+        if (prestige > 0) {
+            n = prestige + 1;
+        } else if (rank >= com.khaoskrew.khaosnexus.gate.GateRank.A.ordinal()) {
+            n = 1;
+        }
+        if (n > 0 && mob.getPersistentData().getBoolean(SealGateBlock.SEAL_TAG)) {
+            n += 2;
+        }
         if (n > 0) {
             event.getDrops().add(new ItemEntity(mob.level(), mob.getX(), mob.getY(), mob.getZ(), new ItemStack(ModRegistries.CROWN_SHARD.get(), n)));
         }

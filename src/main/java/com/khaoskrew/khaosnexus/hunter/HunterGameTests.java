@@ -86,6 +86,18 @@ public class HunterGameTests {
         if (gate.isActive()) {
             helper.fail("an E-rank hunter opened an S gate alone");
         }
+        helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
+        gate = helper.getBlockEntity(GATE);
+        gate.setRank(GateRank.D);
+        helper.useBlock(GATE, player);
+        if (!gate.isActive()) {
+            helper.fail("an E-rank hunter could not open a D gate alone");
+        }
+        helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
+        gate = helper.getBlockEntity(GATE);
+        gate.setRank(GateRank.S);
         HunterRanks.setXp(player, HunterRanks.threshold(GateRank.S));
         helper.useBlock(GATE, player);
         if (!gate.isActive()) {

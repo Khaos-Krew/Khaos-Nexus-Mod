@@ -15,7 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Progress events for quest/progression mods. Always fires the advancement trigger
  * {@code khaosnexus:hunter_event}. When FTB Quests is installed and its compat toggle is on,
  * also grants stages as vanilla player tags (FTB Library's default stage backend), so FTB Quests
- * "Stage" tasks work with no code dependency. No quest chapters are shipped.
+ * "Stage" tasks work with no code dependency. A Hunter's Path chapter ships for FTB Quests.
  */
 public final class ProgressHooks {
     public static final DeferredRegister<CriterionTrigger<?>> TRIGGERS =

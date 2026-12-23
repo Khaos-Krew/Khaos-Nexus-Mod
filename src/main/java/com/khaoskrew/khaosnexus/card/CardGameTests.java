@@ -99,4 +99,25 @@ public class CardGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void guildDeskSpendsTokens(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        helper.setBlock(new net.minecraft.core.BlockPos(3, 1, 3), HunterCard.GUILD_DESK.get());
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 3));
+        helper.useBlock(new net.minecraft.core.BlockPos(3, 1, 3), player);
+        helper.assertTrue(player.getInventory().countItem(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_ESSENCE.get()) >= 2, "desk sold essence for tokens");
+        helper.assertTrue(player.getInventory().countItem(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get()) == 0, "tokens were spent");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void earlyThemePoolsExist(GameTestHelper helper) {
+        var registry = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL);
+        for (String theme : new String[] {"rift_bastion", "frostbound_crypt", "overgrown_ruin", "scorched_forge"}) {
+            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "dungeon/" + theme + "/linear/start");
+            helper.assertTrue(registry.containsKey(id), "missing linear start pool for " + theme);
+        }
+        helper.succeed();
+    }
 }

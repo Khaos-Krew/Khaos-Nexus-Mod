@@ -2,6 +2,8 @@ package com.khaoskrew.khaosnexus.gate;
 
 import java.util.Locale;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.khaoskrew.khaosnexus.Config;
 
 import net.minecraft.util.RandomSource;
@@ -53,16 +55,38 @@ public enum GateRank {
     }
 
     public static GateRank roll(RandomSource random) {
+        return roll(random, null);
+    }
+
+    /**
+     * Natural gates near a low-rank hunter lean toward E and D so the first hour is soloable.
+     * Higher hunters keep the configured weights.
+     */
+    public static GateRank roll(RandomSource random, @Nullable GateRank hunter) {
         int total = 0;
+        int[] weights = new int[values().length];
         for (GateRank rank : values()) {
-            total += Math.max(0, rank.tuning.weight.get());
+            int weight = Math.max(0, rank.tuning.weight.get());
+            if (hunter != null && hunter.ordinal() <= D.ordinal()) {
+                if (rank == E) {
+                    weight *= 3;
+                } else if (rank == D) {
+                    weight *= 2;
+                } else {
+                    weight = Math.max(0, weight / 3);
+                }
+            } else if (hunter != null && rank.ordinal() > hunter.ordinal() + 1) {
+                weight = Math.max(0, weight / 2);
+            }
+            weights[rank.ordinal()] = weight;
+            total += weight;
         }
         if (total <= 0) {
             return E;
         }
         int pick = random.nextInt(total);
         for (GateRank rank : values()) {
-            pick -= Math.max(0, rank.tuning.weight.get());
+            pick -= weights[rank.ordinal()];
             if (pick < 0) {
                 return rank;
             }

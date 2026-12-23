@@ -1,0 +1,15 @@
+{
+  "parent": "khaosnexus:hunters_path/root",
+  "display": {
+    "icon": { "id": "minecraft:iron_sword" },
+    "title": { "translate": "advancement.khaosnexus.hunters_path.class" },
+    "description": { "translate": "advancement.khaosnexus.hunters_path.class.desc" },
+    "frame": "task"
+  },
+  "criteria": {
+    "class": {
+      "trigger": "khaosnexus:hunter_event",
+      "conditions": { "event": "class_selected" }
+    }
+  }
+}

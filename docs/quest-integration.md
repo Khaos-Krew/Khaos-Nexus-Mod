@@ -1,6 +1,6 @@
 # Quest / progression integration (optional)
 
-Khaos Nexus has no hard dependency on any quest mod and ships no quest chapters.
+Khaos Nexus has no hard dependency on any quest mod. Hunter's Path advancements always load. When FTB Quests is installed, the mod copies a small Hunter's Path chapter into `config/ftbquests/quests/chapters/` if that file is missing.
 
 ## Advancement trigger (always on)
 `khaosnexus:hunter_event` with conditions `event`, optional `value`, optional `min`.

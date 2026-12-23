@@ -23,6 +23,8 @@ public class SagaGameTests {
         h.assertTrue(h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE).containsKey(id("underthrone")), "underthrone dimension type (the test server only loads the overworld)");
         h.assertTrue(JsonPool.OATHS.all().size() >= 4, "4 act I oaths");
         h.assertTrue(JsonPool.SEALS.get(id("hollow_crown")) != null, "hollow crown seal");
+        h.assertTrue(UnderthroneService.SPIRE_FLOOR <= 8, "survival underthrone floor");
+        h.assertTrue(JsonPool.SEALS.get(id("hollow_crown")).get("min_prestige").getAsInt() == 0, "seal no longer needs Paragon");
         h.succeed();
     }
 
@@ -45,9 +47,9 @@ public class SagaGameTests {
     @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
     public static void sealsAndAmbushRules(GameTestHelper h) {
         HunterProfile p = new HunterProfile();
-        h.assertFalse(Saga.canOpenSeal(p, id("hollow_crown")), "needs Paragon");
-        p.endgame.putInt(Prestige.KEY, Prestige.NATIONAL);
-        h.assertTrue(Saga.canOpenSeal(p, id("hollow_crown")), "first seal open at Paragon");
+        h.assertFalse(Saga.canOpenSeal(p, id("hollow_crown")), "needs hunter rank S");
+        p.xp = com.khaoskrew.khaosnexus.hunter.HunterRanks.threshold(GateRank.S);
+        h.assertTrue(Saga.canOpenSeal(p, id("hollow_crown")), "first seal open at rank S");
         Saga.breakSeal(p, id("hollow_crown"));
         h.assertTrue(Saga.sealBroken(p, id("hollow_crown")), "seal state saved");
         RandomSource r = RandomSource.create(7);

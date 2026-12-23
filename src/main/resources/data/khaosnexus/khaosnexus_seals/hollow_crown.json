@@ -3,7 +3,8 @@
   "realm": "khaosnexus:underthrone",
   "order": 1,
   "shard_cost": 0,
-  "min_prestige": 2,
+  "min_prestige": 0,
+  "min_rank": "S",
   "themes": [
     "khaosnexus:crystal_cavern",
     "khaosnexus:corrupted_cathedral"

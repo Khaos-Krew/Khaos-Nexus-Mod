@@ -52,7 +52,7 @@ public class SealGateBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel sl)) return InteractionResult.CONSUME;
-        BlockPos front = pos.south();
+        BlockPos front = openSpot(sl, pos);
         if (sl.getBlockEntity(front) instanceof NexusGateBlockEntity gate && !gate.isClosed()) {
             return gate.activate(sp);
         }
@@ -70,7 +70,11 @@ public class SealGateBlock extends Block {
             return InteractionResult.FAIL;
         }
         var json = JsonPool.SEALS.get(seal);
-        Saga.spendShards(p, json.get("shard_cost").getAsInt());
+        int cost = json.get("shard_cost").getAsInt();
+        if (!sp.isCreative() && cost > 0 && Saga.shards(p) < cost) {
+            sp.displayClientMessage(Component.translatable("khaosnexus.seal.locked"), false);
+            return InteractionResult.FAIL;
+        }
         var themes = json.getAsJsonArray("themes");
         ResourceLocation theme = pickTheme(p, seal, themes, sl.random);
         sl.setBlock(front, ModRegistries.NEXUS_GATE.get().defaultBlockState(), 3);
@@ -78,8 +82,32 @@ public class SealGateBlock extends Block {
         gate.setRank(GateRank.S);
         gate.setTheme(theme);
         gate.getPersistentData().putString(SEAL_TAG, seal.toString());
-        sp.displayClientMessage(Component.translatable("khaosnexus.seal.opened"), false);
-        return gate.activate(sp);
+        InteractionResult opened = gate.activate(sp);
+        if (opened.consumesAction() && !sp.isCreative() && cost > 0) {
+            Saga.spendShards(p, cost);
+            HunterRanks.sync(sp);
+        } else if (!opened.consumesAction()) {
+            sl.removeBlock(front, false);
+        }
+        if (opened.consumesAction()) {
+            sp.displayClientMessage(Component.translatable("khaosnexus.seal.opened"), false);
+        }
+        return opened;
+    }
+
+    /** Camp seals open south; a player-placed gate uses the first free side. */
+    private static BlockPos openSpot(ServerLevel level, BlockPos pos) {
+        BlockPos south = pos.south();
+        if (level.getBlockEntity(south) instanceof NexusGateBlockEntity || level.getBlockState(south).isAir()) {
+            return south;
+        }
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos side = pos.relative(dir);
+            if (level.getBlockEntity(side) instanceof NexusGateBlockEntity || level.getBlockState(side).isAir()) {
+                return side;
+            }
+        }
+        return south;
     }
 
     /** The theme whose guardian ward still stands (random among them); any theme once the seal is broken. */

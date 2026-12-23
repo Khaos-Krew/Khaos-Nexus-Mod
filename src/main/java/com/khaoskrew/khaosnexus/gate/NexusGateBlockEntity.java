@@ -166,12 +166,32 @@ public class NexusGateBlockEntity extends BlockEntity implements software.bernie
         if (this.rankAssigned) {
             return;
         }
-        this.rank = GateRank.roll(random);
+        this.rank = GateRank.roll(random, nearbyHunterRank());
         this.red = com.khaoskrew.khaosnexus.endgame.RedGates.rollRed(this.rank, random);
         this.ss = com.khaoskrew.khaosnexus.endgame.Prestige.rollSS(this.rank, random);
         this.rankAssigned = true;
         this.setChanged();
         this.sync();
+        if (this.level instanceof ServerLevel server && server.dimension().equals(Level.OVERWORLD)) {
+            GateSpawnData.get(server.getServer().overworld()).rememberGate(this.worldPosition, this.rank);
+        }
+    }
+
+    @Nullable
+    private GateRank nearbyHunterRank() {
+        if (!(this.level instanceof ServerLevel server)) {
+            return null;
+        }
+        ServerPlayer nearest = null;
+        double best = Double.MAX_VALUE;
+        for (ServerPlayer player : server.players()) {
+            double dist = player.distanceToSqr(this.worldPosition.getX() + 0.5D, this.worldPosition.getY(), this.worldPosition.getZ() + 0.5D);
+            if (dist < best && dist <= 128.0D * 128.0D) {
+                best = dist;
+                nearest = player;
+            }
+        }
+        return nearest == null ? null : com.khaoskrew.khaosnexus.hunter.HunterRanks.rankOf(nearest);
     }
 
     public InteractionResult activate(Player player) {
@@ -187,6 +207,7 @@ public class NexusGateBlockEntity extends BlockEntity implements software.bernie
                     "khaosnexus.gate.rank_locked",
                     Component.translatable(this.rank.translationKey()),
                     Component.translatable(HunterRanks.rankOf(serverPlayer).translationKey())), false);
+            player.displayClientMessage(GateWorldSpawner.refusalHint(serverPlayer), false);
             return InteractionResult.FAIL;
         }
         if (this.ss && player instanceof ServerPlayer sp && !com.khaoskrew.khaosnexus.endgame.Prestige.canOpenSS(sp)) {

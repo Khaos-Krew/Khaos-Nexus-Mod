@@ -1,0 +1,15 @@
+{
+  "parent": "khaosnexus:hunters_path/clear_e_gate",
+  "display": {
+    "icon": { "id": "khaosnexus:rift_essence" },
+    "title": { "translate": "advancement.khaosnexus.hunters_path.rank_d" },
+    "description": { "translate": "advancement.khaosnexus.hunters_path.rank_d.desc" },
+    "frame": "goal"
+  },
+  "criteria": {
+    "rank": {
+      "trigger": "khaosnexus:hunter_event",
+      "conditions": { "event": "rank_up", "min": 1 }
+    }
+  }
+}

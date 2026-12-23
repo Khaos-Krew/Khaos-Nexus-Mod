@@ -61,6 +61,7 @@ public final class ModRegistries {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLUE)
                     .strength(3.0F, 6.0F)
+                    .noOcclusion()
                     .lightLevel(state -> 10)
                     .sound(SoundType.AMETHYST)
                     .requiresCorrectToolForDrops());
@@ -69,6 +70,7 @@ public final class ModRegistries {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_RED)
                     .strength(3.0F, 6.0F)
+                    .noOcclusion()
                     .sound(SoundType.STONE)
                     .requiresCorrectToolForDrops());
 
@@ -76,6 +78,7 @@ public final class ModRegistries {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE)
                     .strength(2.0F, 6.0F)
+                    .noOcclusion()
                     .sound(SoundType.WOOD));
 
     public static final DeferredItem<BlockItem> NEXUS_GATE_ITEM = ITEMS.register("nexus_gate",

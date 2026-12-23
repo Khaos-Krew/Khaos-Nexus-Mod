@@ -44,6 +44,10 @@ public class PersonalLootBlock extends BaseEntityBlock {
             player.displayClientMessage(Component.translatable("khaosnexus.raid.not_yours"), false);
             return InteractionResult.FAIL;
         }
+        if (loot.alreadyGiven()) {
+            level.removeBlock(pos, false);
+            return InteractionResult.FAIL;
+        }
         loot.give(player);
         level.removeBlock(pos, false);
         return InteractionResult.SUCCESS;

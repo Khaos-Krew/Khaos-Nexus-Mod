@@ -2,6 +2,7 @@ package com.khaoskrew.khaosnexus.hunter;
 
 import com.khaoskrew.khaosnexus.Config;
 import com.khaoskrew.khaosnexus.gate.GateRank;
+import com.khaoskrew.khaosnexus.party.PartyService;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
@@ -14,9 +15,15 @@ public final class HunterAccess {
         if (!Config.GATE_ACCESS.get() || mode.isCreative() || mode == GameType.SPECTATOR) {
             return true;
         }
-        if (HunterRanks.rankOf(player).ordinal() >= gateRank.ordinal()) {
+        int hunter = HunterRanks.rankOf(player).ordinal();
+        int gate = gateRank.ordinal();
+        if (hunter >= gate) {
             return true;
         }
-        return HunterRanks.profile(player).partySize >= Config.GATE_PARTY_SIZE.get();
+        // A solo hunter may open a gate one rank above their own.
+        if (gate <= hunter + Config.GATE_SOLO_RANK_GRACE.get()) {
+            return true;
+        }
+        return PartyService.size(player) >= Config.GATE_PARTY_SIZE.get();
     }
 }

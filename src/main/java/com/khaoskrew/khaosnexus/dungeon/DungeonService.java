@@ -287,8 +287,19 @@ public final class DungeonService {
         if (!target.dimension().location().equals(dim)) {
             gate = target.getSharedSpawnPos();
         }
-        DimensionSafety.teleport(player, target.dimension(), gate.south(2), player.getYRot(), true);
+        DimensionSafety.teleport(player, target.dimension(), safeReturn(target, gate), player.getYRot(), true);
         return true;
+    }
+
+    private static BlockPos safeReturn(ServerLevel level, BlockPos gate) {
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos spot = gate.relative(dir, 2);
+            if (level.getBlockState(spot).isAir() && level.getBlockState(spot.above()).isAir()
+                    && level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), net.minecraft.core.Direction.UP)) {
+                return spot;
+            }
+        }
+        return gate.south(2);
     }
 
     /** Every player standing in this instance goes back to their gate. */
