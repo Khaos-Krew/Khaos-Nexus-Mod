@@ -5,6 +5,10 @@
   "weight": 10,
   "min_rank": "E",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/frostbound_crypt/linear/start",
+    "branching": "khaosnexus:dungeon/frostbound_crypt/branching/start"
+  },
   "biome_weights": [
     {
       "biomes": "#c:is_snowy",

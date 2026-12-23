@@ -9,6 +9,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 @EventBusSubscriber(modid = KhaosNexus.MODID)
 public final class RaidEvents {
@@ -29,6 +30,13 @@ public final class RaidEvents {
                 && mob.level() instanceof ServerLevel level) {
             ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer player ? player : null;
             RaidService.onBossKilled(level, mob, killer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBossTick(EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof Mob mob && mob.getPersistentData().getBoolean(RaidService.BOSS)) {
+            RaidService.contain(mob);
         }
     }
 }

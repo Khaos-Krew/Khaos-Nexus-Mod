@@ -18,6 +18,7 @@ public final class FtbQuestsCompat {
         e.enqueueWork(() -> {
             try {
                 com.khaoskrew.khaosnexus.compat.ftb.KhaosTasks.register();
+                com.khaoskrew.khaosnexus.compat.ftb.HunterPathQuests.install();
                 KhaosNexus.LOGGER.info("FTB Quests: registered khaosnexus task/reward types");
             } catch (RuntimeException | LinkageError ex) {
                 KhaosNexus.LOGGER.warn("FTB Quests types skipped: {}", ex.toString());

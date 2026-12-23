@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": { "id": "khaosnexus:hunter_card" },
+    "title": { "translate": "advancement.khaosnexus.hunters_path.root" },
+    "description": { "translate": "advancement.khaosnexus.hunters_path.root.desc" },
+    "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "frame": "task"
+  },
+  "criteria": {
+    "card": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{ "items": "khaosnexus:hunter_card" }]
+      }
+    }
+  },
+  "requirements": [["card"]]
+}

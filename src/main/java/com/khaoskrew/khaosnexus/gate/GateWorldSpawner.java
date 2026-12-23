@@ -50,11 +50,33 @@ public final class GateWorldSpawner {
         ServerPlayer player = players.get(overworld.getRandom().nextInt(players.size()));
         for (int attempt = 0; attempt < 6; attempt++) {
             if (placeNear(player)) {
-                data.markSpawned(day);
+                data.markSpawned(day, overworld.getGameTime(), null, null);
                 return true;
             }
         }
         return false;
+    }
+
+    /** Tells a refused hunter where the last early gate was, or when the next natural gate can appear. */
+    public static Component refusalHint(ServerPlayer player) {
+        ServerLevel overworld = player.server.overworld();
+        GateSpawnData data = GateSpawnData.get(overworld);
+        BlockPos lastEarly = data.lastEarlyGate();
+        if (lastEarly != null && overworld.getBlockState(lastEarly).is(ModRegistries.NEXUS_GATE.get())
+                && overworld.getBlockEntity(lastEarly) instanceof NexusGateBlockEntity gate
+                && !gate.isClosed() && gate.getRank().ordinal() <= GateRank.D.ordinal()) {
+            return Component.translatable("khaosnexus.gate.rank_locked_last_early",
+                    Component.translatable(gate.getRank().translationKey()),
+                    lastEarly.getX(), lastEarly.getY(), lastEarly.getZ());
+        }
+        long day = overworld.getDayTime() / 24000L;
+        if (!data.hasRoom(day, Config.NATURAL_SPAWNS_PER_DAY.get())) {
+            return Component.translatable("khaosnexus.gate.rank_locked_next_day");
+        }
+        int interval = Math.max(20, Config.NATURAL_SPAWN_INTERVAL.get());
+        long elapsed = overworld.getGameTime() % interval;
+        int seconds = (int) Math.max(1L, (interval - elapsed + 19L) / 20L);
+        return Component.translatable("khaosnexus.gate.rank_locked_next", seconds);
     }
 
     private static boolean placeNear(ServerPlayer player) {
@@ -90,6 +112,7 @@ public final class GateWorldSpawner {
             level.removeBlock(pos, false);
             return false;
         }
+        GateSpawnData.get(level.getServer().overworld()).rememberGate(pos, gate.getRank());
         Component message = Component.translatable(
                 "khaosnexus.gate.appeared",
                 Component.translatable(gate.getRank().translationKey()),

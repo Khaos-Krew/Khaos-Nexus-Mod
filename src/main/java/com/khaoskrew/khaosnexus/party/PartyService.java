@@ -26,12 +26,19 @@ public final class PartyService {
     private PartyService() {}
 
     public static int size(ServerPlayer player) {
-        return data(player).sizeOf(player.getUUID());
+        return memberIds(player).size();
+    }
+
+    public static Set<UUID> memberIds(ServerPlayer player) {
+        Set<UUID> ids = new HashSet<>(data(player).membersOf(player.getUUID()));
+        ids.add(player.getUUID());
+        ids.addAll(com.khaoskrew.khaosnexus.compat.FtbTeamsBridge.members(player));
+        return ids;
     }
 
     public static List<ServerPlayer> onlineMembers(ServerPlayer player) {
         List<ServerPlayer> members = new ArrayList<>();
-        for (UUID id : data(player).membersOf(player.getUUID())) {
+        for (UUID id : memberIds(player)) {
             ServerPlayer member = player.server.getPlayerList().getPlayer(id);
             if (member != null) {
                 members.add(member);
@@ -113,7 +120,7 @@ public final class PartyService {
         ServerLevel overworld = any.server.overworld();
         PartyData data = PartyData.get(overworld);
         for (ServerPlayer player : any.server.getPlayerList().getPlayers()) {
-            HunterRanks.profile(player).partySize = data.sizeOf(player.getUUID());
+            HunterRanks.profile(player).partySize = size(player);
             HunterRanks.sync(player);
         }
     }

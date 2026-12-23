@@ -1,0 +1,87 @@
+{
+	id: "1A2B3C4D5E6F7001"
+	group: ""
+	order_index: 0
+	filename: "hunters_path"
+	title: "Hunter's Path"
+	icon: "khaosnexus:hunter_card"
+	default_quest_shape: ""
+	default_hide_dependency_lines: false
+	quests: [
+		{
+			id: "1A2B3C4D5E6F7101"
+			title: "Take the Hunter Card"
+			icon: "khaosnexus:hunter_card"
+			x: 0.0d
+			y: 0.0d
+			description: ["New hunters receive a Hunter Card on first join. Use it, or press J, to open your profile."]
+			tasks: [{
+				id: "1A2B3C4D5E6F7201"
+				type: "ftbquests:item"
+				item: { id: "khaosnexus:hunter_card" }
+			}]
+			rewards: [{
+				id: "1A2B3C4D5E6F7301"
+				type: "khaosnexus:hunter_xp"
+				amount: 5
+			}]
+		}
+		{
+			id: "1A2B3C4D5E6F7102"
+			title: "Open the first E Gate"
+			icon: "khaosnexus:nexus_gate"
+			x: 2.0d
+			y: 0.0d
+			dependencies: ["1A2B3C4D5E6F7101"]
+			description: ["Find a rank E Nexus Gate and clear its wave or dungeon."]
+			tasks: [{
+				id: "1A2B3C4D5E6F7202"
+				type: "ftbquests:advancement"
+				advancement: "khaosnexus:hunters_path/clear_e_gate"
+			}]
+			rewards: [{
+				id: "1A2B3C4D5E6F7302"
+				type: "khaosnexus:hunter_xp"
+				amount: 10
+			}]
+		}
+		{
+			id: "1A2B3C4D5E6F7103"
+			title: "Spend a skill point"
+			icon: "minecraft:experience_bottle"
+			x: 4.0d
+			y: 0.0d
+			dependencies: ["1A2B3C4D5E6F7102"]
+			description: ["Open the Hunter Card Skills tab (J) and spend one skill point."]
+			tasks: [{
+				id: "1A2B3C4D5E6F7203"
+				type: "ftbquests:advancement"
+				advancement: "khaosnexus:hunters_path/spend_skill"
+			}]
+			rewards: [{
+				id: "1A2B3C4D5E6F7303"
+				type: "khaosnexus:hunter_xp"
+				amount: 10
+			}]
+		}
+		{
+			id: "1A2B3C4D5E6F7104"
+			title: "Visit the Guild Desk"
+			icon: "khaosnexus:guild_desk"
+			x: 2.0d
+			y: 2.0d
+			dependencies: ["1A2B3C4D5E6F7101"]
+			description: ["Find a Guild Desk in a village, or craft one, and use it to open the token shop."]
+			tasks: [{
+				id: "1A2B3C4D5E6F7204"
+				type: "ftbquests:advancement"
+				advancement: "khaosnexus:hunters_path/visit_guild_desk"
+			}]
+			rewards: [{
+				id: "1A2B3C4D5E6F7304"
+				type: "khaosnexus:hunter_xp"
+				amount: 5
+			}]
+		}
+	]
+}

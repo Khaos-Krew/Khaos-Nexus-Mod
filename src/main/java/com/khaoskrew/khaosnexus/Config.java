@@ -123,15 +123,18 @@ public final class Config {
 
     static {
         SERVER_BUILDER.pop();
-        SERVER_BUILDER.comment("A player can solo a gate at their hunter rank or lower. A higher gate needs a party of this size.")
+        SERVER_BUILDER.comment("A player can solo a gate at their hunter rank, or one rank above it. Higher gates need a party.")
                 .push("access");
     }
 
     public static final ModConfigSpec.BooleanValue GATE_ACCESS = SERVER_BUILDER
-            .comment("When true, survival players cannot open a gate above their hunter rank unless their party is large enough.")
+            .comment("When true, survival players cannot open a gate more than soloRankGrace ranks above them unless their party is large enough.")
             .define("enabled", true);
+    public static final ModConfigSpec.IntValue GATE_SOLO_RANK_GRACE = SERVER_BUILDER
+            .comment("How many ranks above their hunter rank a solo player may open. 1 lets an E hunter open a D gate alone.")
+            .defineInRange("soloRankGrace", 1, 0, 3);
     public static final ModConfigSpec.IntValue GATE_PARTY_SIZE = SERVER_BUILDER
-            .comment("Party size that may open a gate above the player's hunter rank. 1 allows anyone.")
+            .comment("Party size that may open a gate more than soloRankGrace ranks above the player's hunter rank. 1 allows anyone.")
             .defineInRange("partySize", 2, 1, 5);
 
     static {
@@ -347,13 +350,13 @@ public final class Config {
             .comment("Apotheosis and Apothic Attributes: class bonuses on Apothic attributes, the forge scale below and the rift rules below.")
             .define("apotheosis", true);
     public static final ModConfigSpec.BooleanValue COMPAT_FTB_TEAMS = SERVER_BUILDER
-            .comment("FTB Teams. Detection only. Parties stay on the built-in system.")
+            .comment("FTB Teams. When FTB Teams is installed, members of the same team count as one hunter party for gates and raids.")
             .define("ftbTeams", true);
     public static final ModConfigSpec.BooleanValue COMPAT_FTB_CHUNKS = SERVER_BUILDER
             .comment("FTB Chunks. Detection only.")
             .define("ftbChunks", true);
     public static final ModConfigSpec.BooleanValue COMPAT_FTB_QUESTS = SERVER_BUILDER
-            .comment("FTB Quests: hunter progress grants stages through FTB Library's stage provider (tags, KubeJS or Game Stages). No chapters are shipped.")
+            .comment("FTB Quests: hunter progress grants stages through FTB Library's stage provider (tags, KubeJS or Game Stages). A short Hunter's Path chapter is copied in when FTB Quests is installed.")
             .define("ftbQuests", true);
     public static final ModConfigSpec.BooleanValue COMPAT_CURIOS = SERVER_BUILDER
             .comment("Curios. Detection only.")
@@ -640,6 +643,9 @@ public final class Config {
     public static final ModConfigSpec.IntValue OATH_RESPEC_SHARDS = SERVER_BUILDER
             .comment("Crown Shards to reset an Oath.")
             .defineInRange("oathRespecShards", 40, 0, 10000);
+    public static final ModConfigSpec.IntValue UNDERTHRONE_SPIRE_FLOOR = SERVER_BUILDER
+            .comment("Spire floor a survival hunter must clear to sneak-enter the Underthrone without a Crown Shard.")
+            .defineInRange("underthroneSpireFloor", 8, 1, 10000);
     static { SERVER_BUILDER.push("dimensions"); }
     public static final ModConfigSpec.BooleanValue BLOCK_FOREIGN_SPAWNS = SERVER_BUILDER
             .comment("Block other mods' natural mob spawns (biome modifiers, spawners, patrols, events) in Khaos Nexus dimensions.")

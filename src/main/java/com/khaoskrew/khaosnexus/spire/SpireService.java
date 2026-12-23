@@ -136,9 +136,9 @@ public final class SpireService {
             profile.spireCheckpoint = 1;
             profile.endgame.putInt(LEVEL_KEY, 1);
         }
-        int floor = profile.spireCheckpoint;
+        int floor = entryFloor(profile);
         for (ServerPlayer member : PartyService.onlineMembers(player)) {
-            floor = Math.max(floor, HunterRanks.profile(member).spireCheckpoint);
+            floor = Math.max(floor, entryFloor(HunterRanks.profile(member)));
         }
         com.khaoskrew.khaosnexus.grave.SafeGraves.saveSpireEntry(player);
         goTo(player, spire, floor, resumeLevel(profile, floor), data.season);
@@ -191,12 +191,41 @@ public final class SpireService {
         goTo(player, spire, profile.spireCheckpoint, Config.SPIRE_TOWNS.get() ? 0 : 1, SpireData.get(player.server.overworld()).season);
     }
 
+    /** Floor a hunter re-enters: the floor in progress when it is ahead of the last checkpoint town. */
+    public static int entryFloor(HunterProfile profile) {
+        return Math.max(Math.max(1, profile.spireCheckpoint), Math.max(1, profile.spireFloor));
+    }
+
     /** Where re-entering a floor lands: the next unbeaten level when the hunter stopped mid-floor (saved on the profile, so it survives restarts), otherwise the town. */
     public static int resumeLevel(HunterProfile profile, int floor) {
         if (floor == profile.spireFloor && nextLevel(profile) > 1) {
             return nextLevel(profile);
         }
         return Config.SPIRE_TOWNS.get() ? 0 : 1;
+    }
+
+    /** Town portals skip floors the hunter already cleared, and skip levels already beaten on the current floor. */
+    public static int[] portalDestination(HunterProfile profile, int floor, int level) {
+        if (level == 1 && floor < profile.spireFloor) {
+            int destFloor = profile.spireFloor;
+            return new int[] {destFloor, resumeLevel(profile, destFloor)};
+        }
+        if (level == 1 && floor == profile.spireFloor && nextLevel(profile) > 1) {
+            return new int[] {floor, nextLevel(profile)};
+        }
+        return new int[] {floor, level};
+    }
+
+    static boolean checkpointFloor(int floor) {
+        return floor > 1 && (floor - 1) % Config.SPIRE_CHECKPOINT.get() == 0;
+    }
+
+    static void saveCheckpoint(ServerPlayer player, HunterProfile profile, int floor) {
+        if (floor > profile.spireCheckpoint && checkpointFloor(floor)) {
+            profile.spireCheckpoint = floor;
+            player.displayClientMessage(Component.translatable("khaosnexus.spire.checkpoint", floor), false);
+            Titles.unlock(player, Titles.SPIRE_CLIMBER);
+        }
     }
 
     public static void newSeason(ServerPlayer admin) {
@@ -234,11 +263,7 @@ public final class SpireService {
         if (town) {
             buildTown(spire, floor, season, HunterRanks.rankOf(player));
             HunterProfile p = HunterRanks.profile(player);
-            if (floor > p.spireCheckpoint && (floor - 1) % Config.SPIRE_CHECKPOINT.get() == 0) {
-                p.spireCheckpoint = floor;
-                player.displayClientMessage(Component.translatable("khaosnexus.spire.checkpoint", floor), false);
-                Titles.unlock(player, Titles.SPIRE_CLIMBER);
-            }
+            saveCheckpoint(player, p, floor);
             p.spireFloor = Math.max(p.spireFloor, floor);
             HunterRanks.sync(player);
         } else if (!bossAlive(spire, o)) {
@@ -318,27 +343,44 @@ public final class SpireService {
         return boss;
     }
 
+    public static ServerPlayer killerOf(Mob boss, net.minecraft.world.damagesource.DamageSource source) {
+        if (source != null && source.getEntity() instanceof ServerPlayer player) {
+            return player;
+        }
+        return boss.getKillCredit() instanceof ServerPlayer player ? player : null;
+    }
+
     public static void onBossKilled(ServerLevel level, Mob boss, ServerPlayer killer) {
-        if (!boss.getPersistentData().getBoolean(BOSS) || killer == null) {
+        if (!boss.getPersistentData().getBoolean(BOSS)) {
             return;
         }
         int floor = boss.getPersistentData().getInt(FLOOR);
         int lvl = Math.max(1, boss.getPersistentData().getInt(LEVEL));
         int stage = stage(floor, lvl);
         boolean lastLevel = lvl >= levels();
-        SpireData data = SpireData.get(killer.server.overworld());
-        if (stage > data.bestFloor) {
+        SpireData data = SpireData.get(level.getServer().overworld());
+        if (killer != null && stage > data.bestFloor) {
             data.bestFloor = stage;
             data.holder = killer.getGameProfile().getName();
             data.setDirty();
         }
-        for (net.minecraft.world.item.ItemStack bonus : com.khaoskrew.khaosnexus.endgame.InfiniteSpire.rewards(boss)) {
-            if (!killer.getInventory().add(bonus)) {
-                killer.drop(bonus, false);
+        if (killer != null) {
+            for (net.minecraft.world.item.ItemStack bonus : com.khaoskrew.khaosnexus.endgame.InfiniteSpire.rewards(boss)) {
+                if (!killer.getInventory().add(bonus)) {
+                    killer.drop(bonus, false);
+                }
             }
         }
-        for (ServerPlayer player : PartyService.onlineMembers(killer)) {
-            if (player != killer && (player.level() != level || player.distanceToSqr(boss) > 48.0D * 48.0D)) {
+        java.util.LinkedHashSet<ServerPlayer> credited = new java.util.LinkedHashSet<>();
+        if (killer != null) {
+            credited.add(killer);
+            credited.addAll(PartyService.onlineMembers(killer));
+        }
+        for (ServerPlayer nearby : level.getEntitiesOfClass(ServerPlayer.class, new AABB(boss.blockPosition()).inflate(48.0D))) {
+            credited.add(nearby);
+        }
+        for (ServerPlayer player : credited) {
+            if (player.level() != level || player.distanceToSqr(boss) > 48.0D * 48.0D) {
                 continue;
             }
             HunterProfile profile = HunterRanks.profile(player);
@@ -350,6 +392,7 @@ public final class SpireService {
                     profile.spireFloor = floor + 1;
                     profile.endgame.putInt(LEVEL_KEY, 1);
                     profile.spireBest = Math.max(profile.spireBest, floor);
+                    saveCheckpoint(player, profile, floor + 1);
                     com.khaoskrew.khaosnexus.compat.ProgressHooks.spireFloor(player, floor);
                     Bounties.onSpireFloor(player, floor);
                     player.displayClientMessage(Component.translatable("khaosnexus.spire.cleared", floor), false);
@@ -382,15 +425,39 @@ public final class SpireService {
         migrate(p);
         int floor = portal.targetFloor();
         int level = portal.targetLevel();
+        int[] dest = portalDestination(p, floor, level);
+        floor = dest[0];
+        level = dest[1];
         // Party members who did not land the kill still follow: being next to a lit portal is enough.
         if (floor > p.spireFloor || (floor == p.spireFloor && level > nextLevel(p))) {
             p.spireFloor = floor;
             p.endgame.putInt(LEVEL_KEY, Math.max(1, level));
         }
-        if (level == 1 && floor == p.spireFloor && nextLevel(p) > 1) {
-            level = nextLevel(p); // the town portal skips levels this hunter already beat
-        }
         goTo(player, spire, floor, level, SpireData.get(player.server.overworld()).season);
+    }
+
+    /** Checkpoint shrine in a floor town: save this town when it is a checkpoint floor. */
+    public static void useCheckpointShrine(ServerPlayer player) {
+        if (!inSpire(player)) {
+            player.displayClientMessage(Component.translatable("khaosnexus.spire.not_inside"), false);
+            return;
+        }
+        HunterProfile profile = HunterRanks.profile(player);
+        migrate(profile);
+        BlockPos pos = player.blockPosition();
+        int floor = Math.max(1, pos.getZ() / 256);
+        boolean town = Math.floorMod(pos.getX(), 1024) < 64;
+        if (!town) {
+            player.displayClientMessage(Component.translatable("khaosnexus.spire.checkpoint_town"), true);
+            return;
+        }
+        saveCheckpoint(player, profile, floor);
+        if (profile.spireCheckpoint >= floor) {
+            player.displayClientMessage(Component.translatable("khaosnexus.spire.checkpoint", profile.spireCheckpoint), false);
+        } else {
+            player.displayClientMessage(Component.translatable("khaosnexus.spire.checkpoint_later", Config.SPIRE_CHECKPOINT.get()), false);
+        }
+        HunterRanks.sync(player);
     }
 
     public static void kickOnDeath(ServerPlayer player) {

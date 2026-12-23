@@ -1,0 +1,15 @@
+{
+  "parent": "khaosnexus:hunters_path/clear_e_gate",
+  "display": {
+    "icon": { "id": "minecraft:experience_bottle" },
+    "title": { "translate": "advancement.khaosnexus.hunters_path.skill" },
+    "description": { "translate": "advancement.khaosnexus.hunters_path.skill.desc" },
+    "frame": "task"
+  },
+  "criteria": {
+    "skill": {
+      "trigger": "khaosnexus:hunter_event",
+      "conditions": { "event": "skill_spent" }
+    }
+  }
+}

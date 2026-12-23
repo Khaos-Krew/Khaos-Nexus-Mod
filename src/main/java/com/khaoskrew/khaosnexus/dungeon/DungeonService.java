@@ -278,17 +278,35 @@ public final class DungeonService {
     public static boolean sendBack(ServerPlayer player) {
         CompoundTag back = player.getPersistentData().getCompound(RETURN);
         if (!back.contains("Dim")) {
+            if (player.level().dimension() == DungeonRules.GATE_DUNGEON) {
+                ServerLevel overworld = player.server.overworld();
+                return DimensionSafety.teleport(player, overworld.dimension(), overworld.getSharedSpawnPos(), player.getYRot(), true)
+                        && player.level().dimension() == Level.OVERWORLD;
+            }
             return false;
         }
-        player.getPersistentData().remove(RETURN);
         ResourceLocation dim = ResourceLocation.tryParse(back.getString("Dim"));
         ServerLevel target = DimensionSafety.resolve(player.server, dim == null ? null : ResourceKey.create(Registries.DIMENSION, dim));
         BlockPos gate = BlockPos.of(back.getLong("Pos"));
         if (!target.dimension().location().equals(dim)) {
             gate = target.getSharedSpawnPos();
         }
-        DimensionSafety.teleport(player, target.dimension(), gate.south(2), player.getYRot(), true);
-        return true;
+        boolean moved = DimensionSafety.teleport(player, target.dimension(), safeReturn(target, gate), player.getYRot(), true);
+        if (moved) {
+            player.getPersistentData().remove(RETURN);
+        }
+        return moved;
+    }
+
+    private static BlockPos safeReturn(ServerLevel level, BlockPos gate) {
+        for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos spot = gate.relative(dir, 2);
+            if (level.getBlockState(spot).isAir() && level.getBlockState(spot.above()).isAir()
+                    && level.getBlockState(spot.below()).isFaceSturdy(level, spot.below(), net.minecraft.core.Direction.UP)) {
+                return spot;
+            }
+        }
+        return gate.south(2);
     }
 
     /** Every player standing in this instance goes back to their gate. */

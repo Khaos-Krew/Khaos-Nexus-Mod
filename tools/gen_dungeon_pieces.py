@@ -140,6 +140,8 @@ def trap(tier, seed):
 def loot(tier, seed):
     p = Piece(f'{tier}/loot_vault', 9, 6, 9, seed); p.shell()
     p.door('s', f'khaosnexus:dungeon/{tier}/halls')
+    if tier == 'linear':
+        p.door('n', f'khaosnexus:dungeon/{tier}/halls')
     p.fill(3, 0, 3, 5, 0, 5, 'minecraft:amethyst_block')
     p.marker(4, 1, 4, 2)
     for x, z in [(2, 2), (6, 2)]: p.set(x, 1, z, 'minecraft:amethyst_cluster[facing=up,waterlogged=false]')

@@ -137,6 +137,50 @@ public class SpireGameTests {
     }
 
     @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void spireReentryFollowsTheFloorInProgress(GameTestHelper helper) {
+        HunterProfile p = new HunterProfile();
+        SpireService.migrate(p);
+        p.spireFloor = 2;
+        p.spireBest = 1;
+        p.spireCheckpoint = 1;
+        p.endgame.putInt(SpireService.LEVEL_KEY, 1);
+        helper.assertTrue(SpireService.entryFloor(p) == 2, "after clearing floor 1, re-entry goes to floor 2");
+        helper.assertTrue(SpireService.resumeLevel(p, 2) == 0, "a newly opened floor starts in its town");
+        int[] skip = SpireService.portalDestination(p, 1, 1);
+        helper.assertTrue(skip[0] == 2 && skip[1] == 0, "the floor 1 town gate skips a floor already cleared");
+        p.spireFloor = 3;
+        p.spireCheckpoint = 3;
+        p.endgame.putInt(SpireService.LEVEL_KEY, 4);
+        helper.assertTrue(SpireService.entryFloor(p) == 3, "mid-floor progress stays on that floor");
+        int[] resume = SpireService.portalDestination(p, 3, 1);
+        helper.assertTrue(resume[0] == 3 && resume[1] == 4, "the town gate skips levels already beaten");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform", timeoutTicks = 100)
+    @SuppressWarnings("removal")
+    public static void spireBossKillCreditsNearbyHunterAndLightsGate(GameTestHelper helper) {
+        var l = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        HunterProfile p = HunterRanks.profile(player);
+        SpireService.migrate(p);
+        p.spireFloor = 1;
+        p.spireCheckpoint = 1;
+        p.endgame.putInt(SpireService.LEVEL_KEY, SpireService.levels());
+        var boss = SpireService.generate(l, 1, SpireService.levels(), 1);
+        helper.assertTrue(boss != null, "last-level guardian spawns");
+        helper.assertTrue(com.khaoskrew.khaosnexus.saga.UnderthroneService.dropsCrownShard(boss), "Spire bosses can drop Crown Shards");
+        player.teleportTo(boss.getX(), boss.getY(), boss.getZ() + 2);
+        boss.setLastHurtByPlayer(player);
+        boss.hurt(l.damageSources().generic(), 1.0E7F);
+        SpirePortalBlockEntity portal = (SpirePortalBlockEntity) l.getBlockEntity(SpireBuilder.portalPos(SpireService.origin(1, SpireService.levels(), 1), false));
+        helper.assertTrue(portal != null && portal.isLit(), "the gate lights even when the last hit was not a direct player strike");
+        helper.assertTrue(p.spireBest >= 1 && p.spireFloor >= 2, "the nearby hunter still clears the floor");
+        helper.assertTrue(p.spireCheckpoint >= 2, "clearing the floor saves the next checkpoint");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
     public static void spireGateRecipeExists(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var recipe = server.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "spire_gate"));

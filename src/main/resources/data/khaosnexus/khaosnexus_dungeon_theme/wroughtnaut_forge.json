@@ -65,5 +65,9 @@
     {
       "type": "khaosnexus:heat"
     }
-  ]
+  ],
+  "pools": {
+    "linear": "khaosnexus:dungeon/wroughtnaut_forge/linear/start",
+    "branching": "khaosnexus:dungeon/wroughtnaut_forge/branching/start"
+  }
 }

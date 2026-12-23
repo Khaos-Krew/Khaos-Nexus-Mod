@@ -3,8 +3,12 @@
     "translate": "theme.khaosnexus.sunken_temple"
   },
   "weight": 9,
-  "min_rank": "C",
+  "min_rank": "E",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/sunken_temple/linear/start",
+    "branching": "khaosnexus:dungeon/sunken_temple/branching/start"
+  },
   "biome_weights": [
     {
       "biomes": "#minecraft:is_ocean",

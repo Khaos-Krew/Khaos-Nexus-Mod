@@ -70,4 +70,19 @@ public class GateGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void lowRankRollsLeanEarly(GameTestHelper helper) {
+        var random = helper.getLevel().getRandom();
+        int early = 0;
+        int total = 400;
+        for (int i = 0; i < total; i++) {
+            GateRank rank = GateRank.roll(random, GateRank.E);
+            if (rank == GateRank.E || rank == GateRank.D) {
+                early++;
+            }
+        }
+        helper.assertTrue(early > total * 3 / 4, "E hunters should see mostly E/D gates, got " + early + "/" + total);
+        helper.succeed();
+    }
 }

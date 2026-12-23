@@ -5,6 +5,10 @@
   "weight": 10,
   "min_rank": "E",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/overgrown_ruin/linear/start",
+    "branching": "khaosnexus:dungeon/overgrown_ruin/branching/start"
+  },
   "biome_weights": [
     {
       "biomes": "#minecraft:is_jungle",

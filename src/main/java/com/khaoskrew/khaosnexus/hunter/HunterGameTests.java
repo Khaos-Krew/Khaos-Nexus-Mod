@@ -13,6 +13,7 @@ import com.khaoskrew.khaosnexus.spire.SpireService;
 
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.world.level.GameType;
@@ -86,11 +87,55 @@ public class HunterGameTests {
         if (gate.isActive()) {
             helper.fail("an E-rank hunter opened an S gate alone");
         }
+        helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
+        gate = helper.getBlockEntity(GATE);
+        gate.setRank(GateRank.E);
+        helper.useBlock(GATE, player);
+        if (!gate.isActive()) {
+            helper.fail("an E-rank hunter could not open an E gate alone");
+        }
+        helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
+        gate = helper.getBlockEntity(GATE);
+        gate.setRank(GateRank.D);
+        helper.useBlock(GATE, player);
+        if (!gate.isActive()) {
+            helper.fail("an E-rank hunter could not open a D gate alone");
+        }
+        helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
+        gate = helper.getBlockEntity(GATE);
+        gate.setRank(GateRank.C);
+        helper.useBlock(GATE, player);
+        if (gate.isActive()) {
+            helper.fail("an E-rank hunter opened a C gate alone");
+        }
+        helper.setBlock(GATE, net.minecraft.world.level.block.Blocks.AIR);
+        helper.setBlock(GATE, ModRegistries.NEXUS_GATE.get());
+        gate = helper.getBlockEntity(GATE);
+        gate.setRank(GateRank.S);
         HunterRanks.setXp(player, HunterRanks.threshold(GateRank.S));
         helper.useBlock(GATE, player);
         if (!gate.isActive()) {
             helper.fail("an S-rank hunter could not open an S gate");
         }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void earlyNaturalGatesStaySoloable(GameTestHelper helper) {
+        var random = helper.getLevel().getRandom();
+        for (int i = 0; i < 200; i++) {
+            GateRank rolled = GateRank.roll(random, GateRank.E);
+            helper.assertTrue(rolled == GateRank.E || rolled == GateRank.D, "early natural gates stay E or D, got " + rolled);
+        }
+        ServerPlayer hunter = helper.makeMockServerPlayerInLevel();
+        hunter.setGameMode(GameType.SURVIVAL);
+        HunterRanks.setXp(hunter, 0);
+        helper.assertTrue(HunterAccess.canOpen(hunter, GateRank.E), "solo E hunter opens an E gate");
+        helper.assertTrue(HunterAccess.canOpen(hunter, GateRank.D), "solo E hunter opens a D gate");
+        helper.assertFalse(HunterAccess.canOpen(hunter, GateRank.C), "solo E hunter still needs a party for C");
         helper.succeed();
     }
 
@@ -121,7 +166,14 @@ public class HunterGameTests {
         if (bosses.isEmpty()) {
             helper.fail("raid boss did not spawn");
         }
-        bosses.get(0).hurt(player.damageSources().playerAttack(player), 10000.0F);
+        helper.assertTrue(helper.getLevel().getBlockState(pos.offset(5, 1, 0)).is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS),
+                "raid arena wall");
+        var boss = bosses.get(0);
+        boss.teleportTo(pos.getX() + 12.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D);
+        com.khaoskrew.khaosnexus.raid.RaidService.contain(boss);
+        helper.assertTrue(boss.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D) < 36.0D, "raid boss stays in the arena");
+        helper.assertFalse(RaidService.start(player, pos), "a second raid cannot start while the first boss lives");
+        boss.hurt(player.damageSources().playerAttack(player), 10000.0F);
         BlockPos origin = player.blockPosition();
         boolean found = false;
         for (BlockPos check : BlockPos.betweenClosed(origin.offset(-3, -1, -3), origin.offset(3, 3, 3))) {
@@ -132,6 +184,48 @@ public class HunterGameTests {
         if (!found) {
             helper.fail("the raid did not leave a personal loot chest");
         }
+        for (BlockPos check : BlockPos.betweenClosed(origin.offset(-3, -1, -3), origin.offset(3, 3, 3))) {
+            if (helper.getLevel().getBlockEntity(check) instanceof com.khaoskrew.khaosnexus.raid.PersonalLootBlockEntity loot) {
+                helper.assertTrue(loot.ownedBy(player), "personal loot belongs to the raider");
+                helper.assertTrue(!loot.isEmpty(), "personal loot chest holds the reward");
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void personalLootStaysWithOwner(GameTestHelper helper) {
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer other = helper.makeMockServerPlayerInLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 1, 3));
+        helper.getLevel().setBlockAndUpdate(pos, ModRegistries.PERSONAL_LOOT.get().defaultBlockState());
+        var loot = (com.khaoskrew.khaosnexus.raid.PersonalLootBlockEntity) helper.getLevel().getBlockEntity(pos);
+        helper.assertTrue(loot != null, "personal loot chest placed");
+        loot.setReward(owner.getUUID(), "minecraft:diamond", 2);
+        helper.assertTrue(loot.ownedBy(owner), "owner can claim the chest");
+        helper.assertFalse(loot.ownedBy(other), "another hunter cannot claim the chest");
+        helper.assertFalse(loot.canTakeItemThroughFace(0, loot.getItem(0), net.minecraft.core.Direction.UP),
+                "hoppers cannot pull personal loot");
+        helper.useBlock(new BlockPos(3, 1, 3), other);
+        helper.assertTrue(other.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 0, "the other hunter gets nothing");
+        helper.assertTrue(!loot.isEmpty(), "the reward stays in the chest");
+
+        CompoundTag saved = loot.saveWithFullMetadata(helper.getLevel().registryAccess());
+        loot.removeItem(0, 2);
+        helper.assertTrue(loot.isEmpty() && loot.alreadyGiven(), "taking the reward empties the chest");
+        var reloaded = new com.khaoskrew.khaosnexus.raid.PersonalLootBlockEntity(pos, ModRegistries.PERSONAL_LOOT.get().defaultBlockState());
+        reloaded.loadWithComponents(saved, helper.getLevel().registryAccess());
+        helper.assertTrue(reloaded.ownedBy(owner) && reloaded.getItem(0).is(net.minecraft.world.item.Items.DIAMOND)
+                && reloaded.getItem(0).getCount() == 2, "reload keeps the owner's reward");
+        CompoundTag emptied = loot.saveWithFullMetadata(helper.getLevel().registryAccess());
+        var emptyReload = new com.khaoskrew.khaosnexus.raid.PersonalLootBlockEntity(pos, ModRegistries.PERSONAL_LOOT.get().defaultBlockState());
+        emptyReload.loadWithComponents(emptied, helper.getLevel().registryAccess());
+        helper.assertTrue(emptyReload.isEmpty(), "reload after taking loot does not refill the chest");
+
+        loot.setReward(owner.getUUID(), "minecraft:diamond", 2);
+        helper.getLevel().destroyBlock(pos, true, owner);
+        helper.assertTrue(owner.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) >= 2, "breaking the chest gives the owner the reward");
+        helper.assertTrue(other.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 0, "breaking the chest does not pay another hunter");
         helper.succeed();
     }
 

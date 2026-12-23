@@ -61,9 +61,11 @@ public final class ModBossTuning {
     /** Called right after GateArena.spawnMob: undo its attack-damage scaling and record the one damage multiplier. */
     public static void setUp(Mob boss, GateRank rank, long now) {
         double rankDamage = rank.tuning().damageMultiplier.get();
+        double weeklyDamage = com.khaoskrew.khaosnexus.endgame.WeeklyModifiers.mobDamage(rank);
+        double applied = rankDamage * weeklyDamage;
         AttributeInstance attack = boss.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (attack != null && rankDamage > 0) {
-            attack.setBaseValue(attack.getBaseValue() / rankDamage);
+        if (attack != null && applied > 0) {
+            attack.setBaseValue(attack.getBaseValue() / applied);
         }
         CompoundTag d = new CompoundTag();
         d.putDouble("Damage", rankDamage * scales(EntityType.getKey(boss.getType()))[1]);

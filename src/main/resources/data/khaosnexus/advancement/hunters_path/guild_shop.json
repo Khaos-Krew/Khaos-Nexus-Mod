@@ -1,0 +1,17 @@
+{
+  "parent": "khaosnexus:hunters_path/root",
+  "display": {
+    "icon": { "id": "khaosnexus:nexus_token" },
+    "title": { "translate": "advancement.khaosnexus.hunters_path.tokens" },
+    "description": { "translate": "advancement.khaosnexus.hunters_path.tokens.desc" },
+    "frame": "task"
+  },
+  "criteria": {
+    "token": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{ "items": "khaosnexus:nexus_token" }]
+      }
+    }
+  }
+}

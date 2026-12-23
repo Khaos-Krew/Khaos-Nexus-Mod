@@ -121,6 +121,7 @@ public final class GroupRaids {
             return null;
         }
         State st = setup(boss, id, def, size);
+        RaidService.rememberParty(boss, leader);
         for (ServerPlayer m : PartyService.onlineMembers(leader)) {
             st.party.add(m.getUUID());
             m.displayClientMessage(Component.translatable("khaosnexus.graid.started", name(id), size).withStyle(ChatFormatting.DARK_PURPLE), false);

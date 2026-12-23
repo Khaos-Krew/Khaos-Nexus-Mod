@@ -3,8 +3,12 @@
     "translate": "theme.khaosnexus.corrupted_cathedral"
   },
   "weight": 6,
-  "min_rank": "A",
+  "min_rank": "E",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/corrupted_cathedral/linear/start",
+    "branching": "khaosnexus:dungeon/corrupted_cathedral/branching/start"
+  },
   "palette": {
     "minecraft:polished_blackstone_bricks": "minecraft:deepslate_bricks",
     "minecraft:cracked_polished_blackstone_bricks": "minecraft:cracked_deepslate_bricks",

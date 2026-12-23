@@ -1,5 +1,66 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+The Hollow Crown update, plus first-hour fixes so a solo hunter can start without a party.
+
+### First hour
+- Natural gates near E and D hunters lean toward E and D. About 55% of old rolls were above E.
+- A solo hunter can open a gate one rank above their own. Higher gates still need a party.
+- Early E and D gates stay soloable. Natural gates near a new hunter roll only E or D.
+- A refused gate says why it refused and where the last E or D gate was, or when the next natural gate can spawn.
+- Hunter's Path advancements cover the starter card, class pick, first E clear and rank D.
+- Villages staff a Guild Clerk at a Guild Desk.
+- Guild Desk and Guild Clerk shops buy Nexus Tokens for food, Rift Essence and Rift Cores.
+- The Guild Desk opens a trade screen for Java and Bedrock players: 2 tokens for 2 Rift Essence, 3 tokens for a Faint Gate Compass, 3 tokens for a backup Hunter Card.
+- Docs match the starter Hunter Card.
+
+### Dungeons, raids and props
+- Rift Bastion, Frostbound Crypt, Overgrown Ruin and Scorched Forge have unique E/D entrance, combat, vault and boss rooms.
+- Raid Altar, Personal Loot and Spire Gate have their own models and textures. `spire_portal` has an item model.
+- Raids fight in a small contained arena around the altar. The boss is pulled back if it leaves. Personal loot is a chest owned by that hunter, opened like a loot chest.
+
+### Hollow Crown
+- Underthrone travel opens after clearing Spire floor 8, or with a Crown Shard.
+- Gate and Spire bosses drop Crown Shards for rank A hunters and above.
+- The Hollow Crown seal opens for rank S hunters.
+
+### Remaining theme rooms and props
+- Corrupted Cathedral, Crystal Cavern and Frostmaw Den have unique E/D rooms and can appear from rank E.
+- Raid Altar, Personal Loot and Spire Gate textures now have carved stone, wood grain, rivets and glass detail.
+- Overgrown Ruin thorns now apply a short poison pulse.
+- Create Subway no longer points at missing dungeon pools.
+- Create Subway and Wroughtnaut Forge have their own entrance, combat, vault and boss rooms. Both themes stay optional.
+- Rank C and above use theme-specific branching layouts. E and D stay on the linear rooms.
+- Personal Loot opens as a personal chest screen.
+- Personal loot stays with its owner if the chest is broken or reloaded, and hoppers cannot pull it. Two hunters no longer overwrite the same chest.
+- Early E and D loot vaults have a second door, so a vault can sit on the path to the boss instead of sealing the dungeon.
+- Leaving a dungeon keeps the return point if the trip home fails, and a hunter stuck in the dungeon without a return point is sent to the overworld.
+- Hunter's Path FTB chapter covers the card, first E gate, a skill point, and the Guild Desk. Skill and desk steps complete from real progress, and rewards use `khaosnexus:hunter_xp`. Standalone Hunter's Path advancements still load when FTB Quests is absent.
+- README lists every dungeon theme.
+
+### Remaining first-hour and arena work
+- Sunken Temple, Void Sanctum and Sculk Hollow have unique E/D rooms and can appear from rank E.
+- The Hollow King is kept on the throne-room floor and inside the pillar ring.
+- GitHub CI runs the game tests on every push.
+- When FTB Teams is installed, members of the same team count as one hunter party for gate access, shared gate entry, and raid loot. Built-in parties still work when FTB Teams is absent.
+- The starter Hunter Card unlocks the hunter UI immediately.
+- Survival players can craft a Raid Altar from obsidian, gold and Rift Essence.
+
+### Other fixes
+- Raid loot and lockout stay with the raid party.
+- Seal Gate spends Crown Shards only after the seal dungeon opens.
+- Gate access uses the live party size.
+- Dungeon returns look for a safe side of the gate.
+- Oath node costs match the four shipped nodes.
+- Version, README and changelog now say 1.2.0.
+- Clearing a Spire floor saves the next checkpoint, and re-entering returns to the floor in progress.
+- Spire bosses drop Crown Shards for rank A hunters. A Spire guardian kill still lights the gate when the last hit was not a direct player strike.
+- Sneak-using a Spire Gate in the Spire before floor 8 is cleared explains the Underthrone unlock. The town lodestone saves the checkpoint.
+- Seal wards still break when the guardian's kill credit belongs to a hunter.
+
+Khaos Weaving and Weapon Arts are not part of this mod.
+
 ## 1.1.0 (unreleased)
 
 The 1.1 update turns on the endgame that 1.0 shipped switched off, and adds companion-mod content, a boss animation pass and new dungeon themes. Everything can still be tuned in `khaosnexus-server.toml` and through datapacks.

@@ -1,0 +1,15 @@
+{
+  "parent": "khaosnexus:hunters_path/choose_class",
+  "display": {
+    "icon": { "id": "khaosnexus:nexus_gate" },
+    "title": { "translate": "advancement.khaosnexus.hunters_path.gate" },
+    "description": { "translate": "advancement.khaosnexus.hunters_path.gate.desc" },
+    "frame": "task"
+  },
+  "criteria": {
+    "gate": {
+      "trigger": "khaosnexus:hunter_event",
+      "conditions": { "event": "gate_cleared", "value": "e" }
+    }
+  }
+}

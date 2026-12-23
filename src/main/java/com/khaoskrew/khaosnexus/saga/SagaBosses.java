@@ -48,13 +48,16 @@ public final class SagaBosses {
 
     @SubscribeEvent
     public static void onGuardianDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || !(event.getSource().getEntity() instanceof ServerPlayer killer)) return;
+        if (!(event.getEntity() instanceof Mob mob)) return;
+        ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer player ? player
+                : mob.getKillCredit() instanceof ServerPlayer player ? player : null;
+        if (killer == null) return;
         String seal = mob.getPersistentData().getString(SealGateBlock.SEAL_TAG + "_id");
         if (seal.isEmpty()) return;
         ResourceLocation id = ResourceLocation.tryParse(seal);
         if (id == null) return;
         for (ServerPlayer p : PartyService.onlineMembers(killer)) {
-            if (p.level() != mob.level() && p != killer) continue;
+            if (p.level() != mob.level() && p != killer && p.distanceToSqr(killer) > 96.0D * 96.0D) continue;
             var profile = HunterRanks.profile(p);
             if (!Saga.sealBroken(profile, id)) {
                 int left = Saga.slayWard(profile, id, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()));

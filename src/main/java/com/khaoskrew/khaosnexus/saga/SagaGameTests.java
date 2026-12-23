@@ -23,6 +23,10 @@ public class SagaGameTests {
         h.assertTrue(h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DIMENSION_TYPE).containsKey(id("underthrone")), "underthrone dimension type (the test server only loads the overworld)");
         h.assertTrue(JsonPool.OATHS.all().size() >= 4, "4 act I oaths");
         h.assertTrue(JsonPool.SEALS.get(id("hollow_crown")) != null, "hollow crown seal");
+        h.assertTrue(UnderthroneService.SPIRE_FLOOR <= 8, "survival underthrone floor");
+        h.assertTrue(UnderthroneService.requiredFloor() == 8, "underthrone opens after Spire floor 8");
+        h.assertTrue(h.getLevel().getServer().getRecipeManager().byKey(id("raid_altar")).isPresent(), "raid altar recipe");
+        h.assertTrue(JsonPool.SEALS.get(id("hollow_crown")).get("min_prestige").getAsInt() == 0, "seal no longer needs Paragon");
         h.succeed();
     }
 
@@ -45,9 +49,9 @@ public class SagaGameTests {
     @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
     public static void sealsAndAmbushRules(GameTestHelper h) {
         HunterProfile p = new HunterProfile();
-        h.assertFalse(Saga.canOpenSeal(p, id("hollow_crown")), "needs Paragon");
-        p.endgame.putInt(Prestige.KEY, Prestige.NATIONAL);
-        h.assertTrue(Saga.canOpenSeal(p, id("hollow_crown")), "first seal open at Paragon");
+        h.assertFalse(Saga.canOpenSeal(p, id("hollow_crown")), "needs hunter rank S");
+        p.xp = com.khaoskrew.khaosnexus.hunter.HunterRanks.threshold(GateRank.S);
+        h.assertTrue(Saga.canOpenSeal(p, id("hollow_crown")), "first seal open at rank S");
         Saga.breakSeal(p, id("hollow_crown"));
         h.assertTrue(Saga.sealBroken(p, id("hollow_crown")), "seal state saved");
         RandomSource r = RandomSource.create(7);
@@ -232,6 +236,11 @@ public class SagaGameTests {
         h.assertTrue(ExileQuest.step(p) == 7, "questline complete");
         var king = (com.khaoskrew.khaosnexus.mob.RiftBoss) h.spawn(com.khaoskrew.khaosnexus.mob.ModEntities.HOLLOW_KING.get(), new net.minecraft.core.BlockPos(1, 2, 1));
         h.assertTrue(king.isKing() && king.isSagaBoss() && king.getPhase() == 0, "fresh king");
+        var wall = new net.minecraft.core.BlockPos(1, 2, 1);
+        h.setBlock(wall, net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS);
+        h.setBlock(wall.above(), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS);
+        HollowThrone.contain(king);
+        h.assertTrue(h.getLevel().noCollision(king), "contained king is not inside arena blocks");
         king.setHealth(king.getMaxHealth() * 0.6F);
         h.runAfterDelay(3, () -> {
             h.assertTrue(king.getPhase() == 1, "phase two at 66%");
@@ -255,6 +264,14 @@ public class SagaGameTests {
         for (int i = 0; i < 20; i++)
             h.assertTrue(SealGateBlock.pickTheme(p, seal, themes, RandomSource.create(i)).getPath().contains("crystal"), "next seal gate is Vaelith's");
         h.assertTrue(Saga.slayWard(p, seal, id("vaelith")) == 0, "both wards down");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void underthroneFloorRouteNeedsClearedFloorEight(GameTestHelper h) {
+        h.assertTrue(UnderthroneService.requiredFloor() == 8, "underthrone sneak route is floor 8");
+        h.assertFalse(7 >= UnderthroneService.requiredFloor(), "standing on floor 8 is not enough");
+        h.assertTrue(8 >= UnderthroneService.requiredFloor(), "clearing floor 8 opens the sneak route");
         h.succeed();
     }
 }

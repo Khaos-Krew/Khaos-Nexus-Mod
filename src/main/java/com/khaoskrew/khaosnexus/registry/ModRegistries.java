@@ -61,6 +61,7 @@ public final class ModRegistries {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLUE)
                     .strength(3.0F, 6.0F)
+                    .noOcclusion()
                     .lightLevel(state -> 10)
                     .sound(SoundType.AMETHYST)
                     .requiresCorrectToolForDrops());
@@ -69,6 +70,7 @@ public final class ModRegistries {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_RED)
                     .strength(3.0F, 6.0F)
+                    .noOcclusion()
                     .sound(SoundType.STONE)
                     .requiresCorrectToolForDrops());
 
@@ -76,6 +78,7 @@ public final class ModRegistries {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE)
                     .strength(2.0F, 6.0F)
+                    .noOcclusion()
                     .sound(SoundType.WOOD));
 
     public static final DeferredItem<BlockItem> NEXUS_GATE_ITEM = ITEMS.register("nexus_gate",
@@ -130,6 +133,7 @@ public final class ModRegistries {
                         com.khaoskrew.khaosnexus.compat.items.CompatItems.ITEMS.getEntries().forEach(e -> output.accept(e.get()));
                         output.accept(NEXUS_TOKEN.get());
                         output.accept(com.khaoskrew.khaosnexus.card.HunterCard.CARD.get());
+                        output.accept(com.khaoskrew.khaosnexus.card.HunterCard.FAINT_GATE_COMPASS.get());
                         output.accept(com.khaoskrew.khaosnexus.card.HunterCard.GUILD_DESK_ITEM.get());
                         output.accept(com.khaoskrew.khaosnexus.forge.HunterForge.FORGE_ITEM.get());
                         output.accept(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_ESSENCE.get());

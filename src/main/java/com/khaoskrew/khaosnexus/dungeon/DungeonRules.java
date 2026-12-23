@@ -199,6 +199,7 @@ public final class DungeonRules {
         return b instanceof DoorBlock || b instanceof TrapDoorBlock || b instanceof FenceGateBlock
                 || b instanceof LeverBlock || b instanceof ButtonBlock || b instanceof ChestBlock
                 || b instanceof BarrelBlock || b instanceof EnderChestBlock || b instanceof ShulkerBoxBlock
+                || b == net.minecraft.world.level.block.Blocks.LODESTONE
                 || state.hasProperty(BlockStateProperties.OPEN);
     }
 }

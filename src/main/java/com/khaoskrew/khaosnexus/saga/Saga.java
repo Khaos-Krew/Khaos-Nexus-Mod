@@ -7,6 +7,7 @@ import com.khaoskrew.khaosnexus.endgame.JsonPool;
 import com.khaoskrew.khaosnexus.endgame.Prestige;
 import com.khaoskrew.khaosnexus.gate.GateRank;
 import com.khaoskrew.khaosnexus.hunter.HunterProfile;
+import com.khaoskrew.khaosnexus.hunter.HunterRanks;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -106,6 +107,9 @@ public final class Saga {
     public static boolean canOpenSeal(HunterProfile p, ResourceLocation seal) {
         JsonObject s = JsonPool.SEALS.get(seal);
         if (s == null || Prestige.level(p) < s.get("min_prestige").getAsInt()) {
+            return false;
+        }
+        if (s.has("min_rank") && HunterRanks.rankOfXp(p.xp).ordinal() < GateRank.byName(s.get("min_rank").getAsString()).ordinal()) {
             return false;
         }
         int order = s.get("order").getAsInt();

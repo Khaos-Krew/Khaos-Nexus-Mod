@@ -132,6 +132,7 @@ public final class SkillService {
             setRank(p, c, nodeId, rank(p, c, nodeId) + 1);
             applyPassives(player);
             HunterRanks.sync(player);
+            com.khaoskrew.khaosnexus.compat.ProgressHooks.skillSpent(player);
         }
         return r;
     }

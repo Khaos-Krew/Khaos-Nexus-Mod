@@ -3,8 +3,12 @@
     "translate": "theme.khaosnexus.crystal_cavern"
   },
   "weight": 6,
-  "min_rank": "B",
+  "min_rank": "E",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/crystal_cavern/linear/start",
+    "branching": "khaosnexus:dungeon/crystal_cavern/branching/start"
+  },
   "palette": {
     "minecraft:polished_blackstone_bricks": "minecraft:calcite",
     "minecraft:cracked_polished_blackstone_bricks": "minecraft:smooth_basalt",

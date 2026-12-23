@@ -45,11 +45,13 @@ public final class HunterCard {
     public static final DeferredRegister<PoiType> POI = DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, KhaosNexus.MODID);
     public static final DeferredRegister<VillagerProfession> PROFESSIONS = DeferredRegister.create(Registries.VILLAGER_PROFESSION, KhaosNexus.MODID);
 
-    public static final DeferredBlock<Block> GUILD_DESK = BLOCKS.registerSimpleBlock("guild_desk",
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD));
+    public static final DeferredBlock<GuildDeskBlock> GUILD_DESK = BLOCKS.register("guild_desk",
+            () -> new GuildDeskBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.5F).sound(SoundType.WOOD)));
     public static final DeferredItem<BlockItem> GUILD_DESK_ITEM = ITEMS.registerSimpleBlockItem(GUILD_DESK);
     public static final DeferredItem<HunterCardItem> CARD = ITEMS.register("hunter_card",
             () -> new HunterCardItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<FaintGateCompassItem> FAINT_GATE_COMPASS = ITEMS.register("faint_gate_compass",
+            () -> new FaintGateCompassItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
     public static final DeferredHolder<PoiType, PoiType> GUILD_DESK_POI = POI.register("guild_desk",
             () -> new PoiType(ImmutableSet.copyOf(GUILD_DESK.get().getStateDefinition().getPossibleStates()), 1, 1));
@@ -96,6 +98,7 @@ public final class HunterCard {
                 unlock(player);
             }
             welcome(player);
+            com.khaoskrew.khaosnexus.party.PartyService.refresh(player);
         }
     }
 
@@ -113,12 +116,29 @@ public final class HunterCard {
                 new ItemStack(Items.MAP), 12, 5, 0.05F));
         event.getTrades().get(3).add((trader, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 12),
                 new ItemStack(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get()), 6, 10, 0.05F));
+        // Early Nexus Token sink: clerks buy tokens for supplies and rift materials.
+        event.getTrades().get(1).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 3),
+                new ItemStack(FAINT_GATE_COMPASS.get()), 8, 2, 0.05F));
+        event.getTrades().get(1).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 2),
+                new ItemStack(Items.COOKED_BEEF, 4), 16, 2, 0.05F));
+        event.getTrades().get(2).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 3),
+                new ItemStack(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_ESSENCE.get(), 2), 12, 5, 0.05F));
+        event.getTrades().get(3).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 6),
+                new ItemStack(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_CORE.get()), 8, 10, 0.05F));
+        event.getTrades().get(4).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 8),
+                new ItemStack(Items.GOLDEN_APPLE), 6, 15, 0.05F));
     }
 
     public static final String STARTER_TAG = "khaosnexus_starter_card";
     static final java.util.List<net.minecraft.resources.ResourceLocation> RECIPES = java.util.List.of(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "guild_desk"),
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "hunter_card"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "hunter_card"),
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "raid_altar"));
 
     private static boolean starterOn() {
         try {
@@ -134,16 +154,25 @@ public final class HunterCard {
         for (var id : RECIPES) player.server.getRecipeManager().byKey(id).ifPresent(rs::add);
         player.awardRecipes(rs);
         net.minecraft.nbt.CompoundTag keep = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
-        if (keep.getBoolean(STARTER_TAG)) {
-            return;
+        boolean firstJoin = !keep.getBoolean(STARTER_TAG);
+        boolean give = firstJoin && starterOn() && required() && !player.getData(ModAttachments.HUNTER).cardUnlocked;
+        if (firstJoin) {
+            keep.putBoolean(STARTER_TAG, true);
+            player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, keep);
         }
-        keep.putBoolean(STARTER_TAG, true);
-        player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, keep);
-        boolean give = starterOn() && required() && !player.getData(ModAttachments.HUNTER).cardUnlocked;
-        if (give && !player.getInventory().add(new ItemStack(CARD.get()))) {
-            player.drop(new ItemStack(CARD.get()), false);
+        if (give) {
+            ItemStack card = new ItemStack(CARD.get());
+            HunterCardItem.bind(card, player);
+            if (!player.getInventory().add(card)) {
+                player.drop(card, false);
+            }
         }
-        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                give ? "khaosnexus.card.welcome_given" : "khaosnexus.card.welcome").withStyle(net.minecraft.ChatFormatting.GOLD), false);
+        if (give || player.getInventory().hasAnyOf(java.util.Set.of(CARD.get()))) {
+            unlock(player);
+        }
+        if (firstJoin) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    give ? "khaosnexus.card.welcome_given" : "khaosnexus.card.welcome").withStyle(net.minecraft.ChatFormatting.GOLD), false);
+        }
     }
 }

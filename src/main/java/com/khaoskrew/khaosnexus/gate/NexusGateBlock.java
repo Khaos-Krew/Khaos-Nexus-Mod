@@ -116,6 +116,9 @@ public class NexusGateBlock extends BaseEntityBlock {
         if (state.getValue(CLOSED) || gate.isClosed()) {
             if (!level.isClientSide) {
                 player.displayClientMessage(Component.translatable("khaosnexus.gate.closed"), false);
+                if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                    player.displayClientMessage(GateWorldSpawner.refusalHint(serverPlayer), false);
+                }
             }
             return InteractionResult.FAIL;
         }

@@ -5,6 +5,10 @@
   "weight": 9,
   "min_rank": "D",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/scorched_forge/linear/start",
+    "branching": "khaosnexus:dungeon/scorched_forge/branching/start"
+  },
   "biome_weights": [
     {
       "biomes": "#minecraft:is_nether",
