@@ -21,8 +21,20 @@ public final class SpireEvents {
             return;
         }
         if (event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel level) {
-            ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer player ? player : null;
-            SpireService.onBossKilled(level, mob, killer);
+            SpireService.onBossKilled(level, mob, SpireService.killerOf(mob, event.getSource()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onShrine(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (event.getLevel().isClientSide || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
+            return;
+        }
+        if (event.getLevel().dimension() == SpireService.DIMENSION
+                && event.getLevel().getBlockState(event.getPos()).is(net.minecraft.world.level.block.Blocks.LODESTONE)
+                && event.getEntity() instanceof ServerPlayer player) {
+            event.setCanceled(true);
+            SpireService.useCheckpointShrine(player);
         }
     }
 }

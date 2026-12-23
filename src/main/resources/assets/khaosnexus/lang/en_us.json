@@ -107,6 +107,8 @@
   "khaosnexus.spire.status": "Next earned floor %s. Checkpoint %s. Server record %s by %s.",
   "khaosnexus.spire.nobody": "nobody",
   "khaosnexus.spire.checkpoint": "Checkpoint saved at floor %s.",
+  "khaosnexus.spire.checkpoint_town": "The checkpoint shrine is in this floor's town.",
+  "khaosnexus.spire.checkpoint_later": "This town is not a checkpoint. Checkpoints save every %s floors.",
   "khaosnexus.spire.cleared": "Floor %s cleared.",
   "khaosnexus.spire.boss": "Floor %s Guardian",
   "khaosnexus.spire.death": "The Spire throws you out. Your gear stays, and you are weakened for a moment.",

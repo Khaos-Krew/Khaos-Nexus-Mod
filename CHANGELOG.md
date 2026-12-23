@@ -19,7 +19,7 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Raids fight in a small contained arena around the altar. The boss is pulled back if it leaves. Personal loot is a chest owned by that hunter, opened like a loot chest.
 
 ### Hollow Crown
-- Underthrone travel opens at Spire floor 8, or with a Crown Shard.
+- Underthrone travel opens after clearing Spire floor 8, or with a Crown Shard.
 - Gate and Spire bosses drop Crown Shards for rank A hunters and above.
 - The Hollow Crown seal opens for rank S hunters.
 
@@ -49,6 +49,10 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Dungeon returns look for a safe side of the gate.
 - Oath node costs match the four shipped nodes.
 - Version, README and changelog now say 1.2.0.
+- Clearing a Spire floor saves the next checkpoint, and re-entering returns to the floor in progress.
+- Spire bosses drop Crown Shards for rank A hunters. A Spire guardian kill still lights the gate when the last hit was not a direct player strike.
+- Sneak-using a Spire Gate in the Spire before floor 8 is cleared explains the Underthrone unlock. The town lodestone saves the checkpoint.
+- Seal wards still break when the guardian's kill credit belongs to a hunter.
 
 Khaos Weaving and Weapon Arts are not part of this mod.
 

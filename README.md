@@ -18,7 +18,7 @@ Khaos Nexus is an anime-inspired RPG mod for Minecraft 1.21.1 (NeoForge). Ranked
 - **Hunter ranks E to S, then SS and Paragon:** rank up with hunter XP. Past S, prestige ranks are earned by achievements: clear a Crimson Rift and climb the Spire. They grant a title, an aura and bonus skill points, and SS hunters can open SS gates.
 - **Class mastery:** XP earned at rank S fills a per-class mastery track (levels 1–50). Spend the points on sidegrade perks, where each perk pairs a gain with a cost. Respec any time.
 - **The Nexus Spire:** a tower in its own dimension. Each floor is 10 themed boss arenas, and the style changes floor by floor. Beat a level's guardian and its rift-gate lights up to take you onward. Every floor opens with a safe town that has an Alchemist, an Armorer (stock scales with your floor and rank), a repair Smith and a checkpoint. Deep floors scale up endlessly, and each floor's final guardian rolls an affix.
-- **The Hollow Crown (1.2):** climb Spire floor 8, or use a Crown Shard on a Spire Gate, to enter the Underthrone. Rank A hunters can earn Crown Shards from gate and Spire bosses. Rank S hunters can open the Hollow Crown seal.
+- **The Hollow Crown (1.2):** clear Spire floor 8, or use a Crown Shard on a Spire Gate, to enter the Underthrone. Rank A hunters can earn Crown Shards from gate and Spire bosses. Rank S hunters can open the Hollow Crown seal.
 - **Leaderboards:** `/khaosnexus top` shows fastest clears per rank, Spire progress per season and weekly-modifier clears.
 - **Cosmetic auras:** particle auras unlocked by achievements, shown in the world and on the Hunter Card.
 - **Raids** for parties of up to 5, fought in a small arena around a craftable Raid Altar, with a personal loot chest and a lockout.
@@ -48,7 +48,7 @@ Everything is in `khaosnexus-server.toml`. The post-S content is in the `[endgam
 2. Follow the Hunter's Path advancements. Find a Nexus Gate. Right-click it to start the wave, or step inside to enter its dungeon. A refusal tells you where the last E gate was, or when the next natural gate can spawn.
 3. Earn hunter XP to rank up and gain skill points. Spend them on the Hunter Card's Skills tab (J). Spend Nexus Tokens at a Guild Desk or Guild Clerk.
 4. At any time, use `/khaosnexus spire enter` (or a Spire Gate block) to start climbing the tower.
-5. After Spire floor 8, sneak-use a Spire Gate to enter the Underthrone and start the Hollow Crown path.
+5. After clearing Spire floor 8, sneak-use a Spire Gate to enter the Underthrone and start the Hollow Crown path.
 
 ## Building
 `./gradlew build` builds the jar into `build/libs/`. `./gradlew runGameTestServer` runs the headless game tests.

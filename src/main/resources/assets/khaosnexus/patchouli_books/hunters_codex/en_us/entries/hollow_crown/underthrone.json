@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(l)Underthrone$() is a dark realm under the world. Reach it through a Spire Gate once you have climbed $(l)floor 8$() of the Spire, or by using a $(l)Crown Shard$() on the gate.$(br2)The $(l)Exile Camp$() is safe ground: blocks there can't be broken or placed, and it has vendors, tents and the $(l)Seal Gate$() under the north arch."
+      "text": "The $(l)Underthrone$() is a dark realm under the world. Reach it through a Spire Gate once you have cleared $(l)floor 8$() of the Spire, or by using a $(l)Crown Shard$() on the gate.$(br2)The $(l)Exile Camp$() is safe ground: blocks there can't be broken or placed, and it has vendors, tents and the $(l)Seal Gate$() under the north arch."
     },
     {
       "type": "patchouli:text",

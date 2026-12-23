@@ -45,7 +45,7 @@ public class SpireGateBlock extends Block {
                 com.khaoskrew.khaosnexus.saga.UnderthroneService.leave(serverPlayer);
             } else if (player.isShiftKeyDown() && com.khaoskrew.khaosnexus.saga.UnderthroneService.floorRouteOpen(serverPlayer)) {
                 com.khaoskrew.khaosnexus.saga.UnderthroneService.enter(serverPlayer);
-            } else if (player.isShiftKeyDown() && level.dimension() != SpireService.DIMENSION) {
+            } else if (player.isShiftKeyDown()) {
                 serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                         "khaosnexus.underthrone.need",
                         com.khaoskrew.khaosnexus.saga.UnderthroneService.requiredFloor()), false);

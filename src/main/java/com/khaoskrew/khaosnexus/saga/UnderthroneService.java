@@ -108,11 +108,20 @@ public final class UnderthroneService {
         }
     }
 
+    public static boolean dropsCrownShard(Mob mob) {
+        return mob.getTags().contains("khaosnexus_dungeon_boss")
+                || mob.getPersistentData().getBoolean(SpireService.BOSS);
+    }
+
     /** Gate/Spire bosses drop Crown Shards for A-rank hunters and above, so survival players can open the Underthrone. */
     @SubscribeEvent
     public static void shardDrops(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof Mob mob) || !mob.getTags().contains("khaosnexus_dungeon_boss")
-                || !(event.getSource().getEntity() instanceof ServerPlayer killer)) {
+        if (!(event.getEntity() instanceof Mob mob) || !dropsCrownShard(mob)) {
+            return;
+        }
+        ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer player ? player
+                : mob.getKillCredit() instanceof ServerPlayer player ? player : null;
+        if (killer == null) {
             return;
         }
         int prestige = com.khaoskrew.khaosnexus.endgame.Prestige.level(HunterRanks.profile(killer));

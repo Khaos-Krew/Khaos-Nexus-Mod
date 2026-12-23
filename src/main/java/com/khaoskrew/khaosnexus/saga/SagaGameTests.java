@@ -24,6 +24,7 @@ public class SagaGameTests {
         h.assertTrue(JsonPool.OATHS.all().size() >= 4, "4 act I oaths");
         h.assertTrue(JsonPool.SEALS.get(id("hollow_crown")) != null, "hollow crown seal");
         h.assertTrue(UnderthroneService.SPIRE_FLOOR <= 8, "survival underthrone floor");
+        h.assertTrue(UnderthroneService.requiredFloor() == 8, "underthrone opens after Spire floor 8");
         h.assertTrue(h.getLevel().getServer().getRecipeManager().byKey(id("raid_altar")).isPresent(), "raid altar recipe");
         h.assertTrue(JsonPool.SEALS.get(id("hollow_crown")).get("min_prestige").getAsInt() == 0, "seal no longer needs Paragon");
         h.succeed();
@@ -263,6 +264,14 @@ public class SagaGameTests {
         for (int i = 0; i < 20; i++)
             h.assertTrue(SealGateBlock.pickTheme(p, seal, themes, RandomSource.create(i)).getPath().contains("crystal"), "next seal gate is Vaelith's");
         h.assertTrue(Saga.slayWard(p, seal, id("vaelith")) == 0, "both wards down");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void underthroneFloorRouteNeedsClearedFloorEight(GameTestHelper h) {
+        h.assertTrue(UnderthroneService.requiredFloor() == 8, "underthrone sneak route is floor 8");
+        h.assertFalse(7 >= UnderthroneService.requiredFloor(), "standing on floor 8 is not enough");
+        h.assertTrue(8 >= UnderthroneService.requiredFloor(), "clearing floor 8 opens the sneak route");
         h.succeed();
     }
 }
