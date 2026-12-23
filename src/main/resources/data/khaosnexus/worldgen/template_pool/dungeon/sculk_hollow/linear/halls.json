@@ -1,0 +1,32 @@
+{
+  "fallback": "khaosnexus:dungeon/sculk_hollow/linear/caps",
+  "elements": [
+    {
+      "weight": 4,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "khaosnexus:dungeon/sculk_hollow/linear/hall_straight",
+        "projection": "rigid",
+        "processors": "minecraft:empty"
+      }
+    },
+    {
+      "weight": 3,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "khaosnexus:dungeon/sculk_hollow/linear/hall_corner",
+        "projection": "rigid",
+        "processors": "minecraft:empty"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "khaosnexus:dungeon/sculk_hollow/linear/hall_long",
+        "projection": "rigid",
+        "processors": "minecraft:empty"
+      }
+    }
+  ]
+}

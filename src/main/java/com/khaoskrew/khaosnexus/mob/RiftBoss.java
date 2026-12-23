@@ -414,6 +414,7 @@ public class RiftBoss extends RiftMob {
             float f = this.getHealth() / this.getMaxHealth();
             if (this.getPhase() == 0 && f <= 0.66F) this.kingPhase(1);
             else if (this.getPhase() == 1 && f <= 0.33F) this.kingPhase(2);
+            com.khaoskrew.khaosnexus.saga.HollowThrone.contain(this);
             this.tickCrownfall();
             if (this.getPhase() >= 2 && target != null && --this.rainCooldown <= 0 && this.special == null) {   // ambient shard rain
                 this.rainCooldown = 140 + this.random.nextInt(60);

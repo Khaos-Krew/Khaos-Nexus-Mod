@@ -132,7 +132,8 @@ public final class HunterCard {
     public static final String STARTER_TAG = "khaosnexus_starter_card";
     static final java.util.List<net.minecraft.resources.ResourceLocation> RECIPES = java.util.List.of(
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "guild_desk"),
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "hunter_card"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "hunter_card"),
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "raid_altar"));
 
     private static boolean starterOn() {
         try {
@@ -148,16 +149,25 @@ public final class HunterCard {
         for (var id : RECIPES) player.server.getRecipeManager().byKey(id).ifPresent(rs::add);
         player.awardRecipes(rs);
         net.minecraft.nbt.CompoundTag keep = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
-        if (keep.getBoolean(STARTER_TAG)) {
-            return;
+        boolean firstJoin = !keep.getBoolean(STARTER_TAG);
+        boolean give = firstJoin && starterOn() && required() && !player.getData(ModAttachments.HUNTER).cardUnlocked;
+        if (firstJoin) {
+            keep.putBoolean(STARTER_TAG, true);
+            player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, keep);
         }
-        keep.putBoolean(STARTER_TAG, true);
-        player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, keep);
-        boolean give = starterOn() && required() && !player.getData(ModAttachments.HUNTER).cardUnlocked;
-        if (give && !player.getInventory().add(new ItemStack(CARD.get()))) {
-            player.drop(new ItemStack(CARD.get()), false);
+        if (give) {
+            ItemStack card = new ItemStack(CARD.get());
+            HunterCardItem.bind(card, player);
+            if (!player.getInventory().add(card)) {
+                player.drop(card, false);
+            }
         }
-        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                give ? "khaosnexus.card.welcome_given" : "khaosnexus.card.welcome").withStyle(net.minecraft.ChatFormatting.GOLD), false);
+        if (give || player.getInventory().hasAnyOf(java.util.Set.of(CARD.get()))) {
+            unlock(player);
+        }
+        if (firstJoin) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    give ? "khaosnexus.card.welcome_given" : "khaosnexus.card.welcome").withStyle(net.minecraft.ChatFormatting.GOLD), false);
+        }
     }
 }

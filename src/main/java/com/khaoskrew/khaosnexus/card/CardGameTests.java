@@ -19,10 +19,12 @@ public class CardGameTests {
     @SuppressWarnings("removal")
     @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
     public static void cardUnlocksAndSticks(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
         boolean required = Config.HUNTER_CARD_REQUIRED.get();
+        boolean starter = Config.STARTER_CARD.get();
         try {
             Config.HUNTER_CARD_REQUIRED.set(true);
+            Config.STARTER_CARD.set(false);
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
             helper.assertFalse(HunterCard.isUnlocked(player), "a new player starts locked");
             ItemStack card = new ItemStack(HunterCard.CARD.get());
             HunterCardItem.bind(card, player);
@@ -41,6 +43,7 @@ public class CardGameTests {
             helper.assertTrue(HunterCard.isUnlocked(player), "config off removes the card requirement");
         } finally {
             Config.HUNTER_CARD_REQUIRED.set(required);
+            Config.STARTER_CARD.set(starter);
         }
         helper.succeed();
     }
@@ -56,6 +59,7 @@ public class CardGameTests {
             ServerPlayer player = helper.makeMockServerPlayerInLevel(); // joining runs the login handler
             HunterCard.welcome(player);
             helper.assertTrue(player.getInventory().countItem(HunterCard.CARD.get()) == 1, "first join gives one card");
+            helper.assertTrue(HunterCard.isUnlocked(player), "starter card unlocks the hunter UI immediately");
             HunterCard.welcome(player);
             helper.assertTrue(player.getInventory().countItem(HunterCard.CARD.get()) == 1, "second join gives nothing");
             for (var id : HunterCard.RECIPES) {
@@ -114,7 +118,7 @@ public class CardGameTests {
     @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
     public static void earlyThemePoolsExist(GameTestHelper helper) {
         var registry = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL);
-        for (String theme : new String[] {"rift_bastion", "frostbound_crypt", "overgrown_ruin", "scorched_forge"}) {
+        for (String theme : new String[] {"rift_bastion", "frostbound_crypt", "overgrown_ruin", "scorched_forge", "sunken_temple", "void_sanctum", "sculk_hollow"}) {
             var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "dungeon/" + theme + "/linear/start");
             helper.assertTrue(registry.containsKey(id), "missing linear start pool for " + theme);
         }

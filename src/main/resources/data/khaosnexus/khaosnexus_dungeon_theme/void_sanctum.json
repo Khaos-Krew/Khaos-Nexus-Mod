@@ -3,8 +3,11 @@
     "translate": "theme.khaosnexus.void_sanctum"
   },
   "weight": 7,
-  "min_rank": "B",
+  "min_rank": "E",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/void_sanctum/linear/start"
+  },
   "biome_weights": [
     {
       "biomes": "#c:is_end",

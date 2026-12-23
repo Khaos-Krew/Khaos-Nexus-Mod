@@ -23,6 +23,13 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Gate and Spire bosses drop Crown Shards for rank A hunters and above.
 - The Hollow Crown seal opens for rank S hunters.
 
+### Remaining first-hour and arena work
+- Sunken Temple, Void Sanctum and Sculk Hollow have unique E/D rooms and can appear from rank E.
+- The Hollow King is kept on the throne-room floor and inside the pillar ring.
+- GitHub CI runs the game tests on every push.
+- The starter Hunter Card unlocks the hunter UI immediately.
+- Survival players can craft a Raid Altar from obsidian, gold and Rift Essence.
+
 ### Other fixes
 - Raid loot and lockout stay with the raid party.
 - Seal Gate spends Crown Shards only after the seal dungeon opens.

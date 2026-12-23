@@ -245,6 +245,36 @@ THEMES = {
         "trim": "minecraft:raw_gold_block",
         "seed": 40,
     },
+    "sunken_temple": {
+        "wall": ["minecraft:prismarine_bricks"] * 5 + ["minecraft:prismarine", "minecraft:dark_prismarine"],
+        "floor": ["minecraft:prismarine_bricks"] * 4 + ["minecraft:mossy_stone_bricks"],
+        "ceil": "minecraft:dark_prismarine",
+        "pillar": "minecraft:dark_prismarine",
+        "accent": "minecraft:sea_lantern",
+        "light": "minecraft:lantern[hanging=true]",
+        "trim": "minecraft:sea_lantern",
+        "seed": 50,
+    },
+    "void_sanctum": {
+        "wall": ["minecraft:end_stone_bricks"] * 5 + ["minecraft:end_stone", "minecraft:purpur_block"],
+        "floor": ["minecraft:obsidian"] * 4 + ["minecraft:crying_obsidian"],
+        "ceil": "minecraft:end_stone_bricks",
+        "pillar": "minecraft:purpur_pillar",
+        "accent": "minecraft:end_rod",
+        "light": "minecraft:end_rod",
+        "trim": "minecraft:amethyst_block",
+        "seed": 60,
+    },
+    "sculk_hollow": {
+        "wall": ["minecraft:deepslate_bricks"] * 5 + ["minecraft:cracked_deepslate_bricks", "minecraft:sculk"],
+        "floor": ["minecraft:sculk"] * 4 + ["minecraft:cracked_deepslate_tiles"],
+        "ceil": "minecraft:polished_deepslate",
+        "pillar": "minecraft:sculk",
+        "accent": "minecraft:sculk_catalyst",
+        "light": "minecraft:soul_lantern[hanging=true]",
+        "trim": "minecraft:ochre_froglight",
+        "seed": 70,
+    },
 }
 
 

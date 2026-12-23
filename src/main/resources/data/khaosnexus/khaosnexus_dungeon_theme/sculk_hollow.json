@@ -3,8 +3,11 @@
     "translate": "theme.khaosnexus.sculk_hollow"
   },
   "weight": 6,
-  "min_rank": "A",
+  "min_rank": "E",
   "max_rank": "S",
+  "pools": {
+    "linear": "khaosnexus:dungeon/sculk_hollow/linear/start"
+  },
   "biome_weights": [
     {
       "biomes": "minecraft:deep_dark",

@@ -24,6 +24,7 @@ public class SagaGameTests {
         h.assertTrue(JsonPool.OATHS.all().size() >= 4, "4 act I oaths");
         h.assertTrue(JsonPool.SEALS.get(id("hollow_crown")) != null, "hollow crown seal");
         h.assertTrue(UnderthroneService.SPIRE_FLOOR <= 8, "survival underthrone floor");
+        h.assertTrue(h.getLevel().getServer().getRecipeManager().byKey(id("raid_altar")).isPresent(), "raid altar recipe");
         h.assertTrue(JsonPool.SEALS.get(id("hollow_crown")).get("min_prestige").getAsInt() == 0, "seal no longer needs Paragon");
         h.succeed();
     }
@@ -234,6 +235,11 @@ public class SagaGameTests {
         h.assertTrue(ExileQuest.step(p) == 7, "questline complete");
         var king = (com.khaoskrew.khaosnexus.mob.RiftBoss) h.spawn(com.khaoskrew.khaosnexus.mob.ModEntities.HOLLOW_KING.get(), new net.minecraft.core.BlockPos(1, 2, 1));
         h.assertTrue(king.isKing() && king.isSagaBoss() && king.getPhase() == 0, "fresh king");
+        var wall = new net.minecraft.core.BlockPos(1, 2, 1);
+        h.setBlock(wall, net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS);
+        h.setBlock(wall.above(), net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS);
+        HollowThrone.contain(king);
+        h.assertTrue(h.getLevel().noCollision(king), "contained king is not inside arena blocks");
         king.setHealth(king.getMaxHealth() * 0.6F);
         h.runAfterDelay(3, () -> {
             h.assertTrue(king.getPhase() == 1, "phase two at 66%");

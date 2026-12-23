@@ -95,7 +95,8 @@ public final class HollowThrone {
         k.setCustomName(k.getType().getDescription().copy());
         k.addTag(KING_TAG);
         k.setPersistenceRequired();
-        k.restrictTo(ARENA, RADIUS);
+        k.restrictTo(ARENA, 12);
+        contain(k);
         l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, k.getX(), k.getY() + 2, k.getZ(), 120, 0.8, 2.0, 0.8, 0.2);
         return k;
     }
@@ -127,11 +128,55 @@ public final class HollowThrone {
                 p.displayClientMessage(Component.translatable("khaosnexus.king.return"), false);
             }
         }
-        Mob k = inside.isEmpty() ? king(l) : null;
+        Mob fighting = king(l);
+        if (fighting != null) {
+            contain(fighting);
+        }
+        Mob k = inside.isEmpty() ? fighting : null;
         if (k != null) {   // nobody left in the hall: the King returns to his rest (full reset next visit)
             if (emptySince < 0) emptySince = l.getGameTime();
             else if (l.getGameTime() - emptySince > 600) { k.discard(); emptySince = -1; }
         } else emptySince = -1;
+    }
+
+    /** Keep the King on the hall floor and inside the pillar ring so he does not clip through the arena. */
+    public static void contain(Mob king) {
+        if (!(king.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (level.dimension() != Saga.UNDERTHRONE) {
+            for (int i = 0; i < 8 && !level.noCollision(king); i++) {
+                king.teleportTo(king.getX(), king.getY() + 1.0D, king.getZ());
+                king.setDeltaMovement(0.0D, 0.0D, 0.0D);
+            }
+            return;
+        }
+        double cx = ARENA.getX() + 0.5D;
+        double cz = ARENA.getZ() + 0.5D;
+        double floor = ARENA.getY();
+        double dx = king.getX() - cx;
+        double dz = king.getZ() - cz;
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        double max = 11.5D;
+        double x = king.getX();
+        double y = Math.max(king.getY(), floor);
+        double z = king.getZ();
+        if (dist > max && dist > 0.001D) {
+            double scale = max / dist;
+            x = cx + dx * scale;
+            z = cz + dz * scale;
+        }
+        boolean blocked = !level.noCollision(king) || king.getY() < floor - 0.05D;
+        if (blocked || dist > max || king.getY() < floor - 0.05D) {
+            if (blocked) {
+                BlockPos spot = kingSpot(ARENA);
+                x = spot.getX() + 0.5D;
+                y = floor;
+                z = spot.getZ() + 0.5D;
+            }
+            king.teleportTo(x, y, z);
+            king.setDeltaMovement(0.0D, 0.0D, 0.0D);
+        }
     }
 
     /** Hollow Crown worn (Curios head/charm) or held off-hand: +8% damage dealt, -6% taken. Kingsbane: +20% vs rift things. */
