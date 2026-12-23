@@ -224,16 +224,34 @@ public final class RaidService {
     }
 
     private static void placeLoot(ServerLevel level, ServerPlayer player, BlockPos origin) {
-        BlockPos spot = player.blockPosition().relative(player.getDirection());
-        if (!level.getBlockState(spot).isAir()) {
-            spot = player.blockPosition().above();
-        }
-        if (!level.getBlockState(spot).isAir()) {
-            spot = origin.offset(1, 0, 0);
-        }
+        BlockPos spot = lootSpot(level, player, origin);
         level.setBlockAndUpdate(spot, ModRegistries.PERSONAL_LOOT.get().defaultBlockState());
         if (level.getBlockEntity(spot) instanceof PersonalLootBlockEntity loot) {
             loot.setReward(player.getUUID(), Config.RAID_REWARD.get(), Config.RAID_REWARD_COUNT.get());
         }
+    }
+
+    /** Picks a free block so two hunters never overwrite each other's chest. */
+    static BlockPos lootSpot(ServerLevel level, ServerPlayer player, BlockPos origin) {
+        BlockPos[] candidates = {
+                player.blockPosition().relative(player.getDirection()),
+                player.blockPosition().above(),
+                origin.offset(1, 0, 0),
+                origin.offset(-1, 0, 0),
+                origin.offset(0, 0, 1),
+                origin.offset(0, 0, -1),
+                origin.above()
+        };
+        for (BlockPos spot : candidates) {
+            if (level.getBlockState(spot).isAir()) {
+                return spot;
+            }
+        }
+        for (BlockPos spot : BlockPos.betweenClosed(origin.offset(-3, 0, -3), origin.offset(3, 2, 3))) {
+            if (level.getBlockState(spot).isAir()) {
+                return spot.immutable();
+            }
+        }
+        return origin.above();
     }
 }

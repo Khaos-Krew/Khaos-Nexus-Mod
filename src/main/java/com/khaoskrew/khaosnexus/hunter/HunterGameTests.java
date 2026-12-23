@@ -13,6 +13,7 @@ import com.khaoskrew.khaosnexus.spire.SpireService;
 
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.world.level.GameType;
@@ -189,6 +190,42 @@ public class HunterGameTests {
                 helper.assertTrue(!loot.isEmpty(), "personal loot chest holds the reward");
             }
         }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void personalLootStaysWithOwner(GameTestHelper helper) {
+        ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer other = helper.makeMockServerPlayerInLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(3, 1, 3));
+        helper.getLevel().setBlockAndUpdate(pos, ModRegistries.PERSONAL_LOOT.get().defaultBlockState());
+        var loot = (com.khaoskrew.khaosnexus.raid.PersonalLootBlockEntity) helper.getLevel().getBlockEntity(pos);
+        helper.assertTrue(loot != null, "personal loot chest placed");
+        loot.setReward(owner.getUUID(), "minecraft:diamond", 2);
+        helper.assertTrue(loot.ownedBy(owner), "owner can claim the chest");
+        helper.assertFalse(loot.ownedBy(other), "another hunter cannot claim the chest");
+        helper.assertFalse(loot.canTakeItemThroughFace(0, loot.getItem(0), net.minecraft.core.Direction.UP),
+                "hoppers cannot pull personal loot");
+        helper.useBlock(new BlockPos(3, 1, 3), other);
+        helper.assertTrue(other.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 0, "the other hunter gets nothing");
+        helper.assertTrue(!loot.isEmpty(), "the reward stays in the chest");
+
+        CompoundTag saved = loot.saveWithFullMetadata(helper.getLevel().registryAccess());
+        loot.removeItem(0, 2);
+        helper.assertTrue(loot.isEmpty() && loot.alreadyGiven(), "taking the reward empties the chest");
+        var reloaded = new com.khaoskrew.khaosnexus.raid.PersonalLootBlockEntity(pos, ModRegistries.PERSONAL_LOOT.get().defaultBlockState());
+        reloaded.loadWithComponents(saved, helper.getLevel().registryAccess());
+        helper.assertTrue(reloaded.ownedBy(owner) && reloaded.getItem(0).is(net.minecraft.world.item.Items.DIAMOND)
+                && reloaded.getItem(0).getCount() == 2, "reload keeps the owner's reward");
+        CompoundTag emptied = loot.saveWithFullMetadata(helper.getLevel().registryAccess());
+        var emptyReload = new com.khaoskrew.khaosnexus.raid.PersonalLootBlockEntity(pos, ModRegistries.PERSONAL_LOOT.get().defaultBlockState());
+        emptyReload.loadWithComponents(emptied, helper.getLevel().registryAccess());
+        helper.assertTrue(emptyReload.isEmpty(), "reload after taking loot does not refill the chest");
+
+        loot.setReward(owner.getUUID(), "minecraft:diamond", 2);
+        helper.getLevel().destroyBlock(pos, true, owner);
+        helper.assertTrue(owner.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) >= 2, "breaking the chest gives the owner the reward");
+        helper.assertTrue(other.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 0, "breaking the chest does not pay another hunter");
         helper.succeed();
     }
 
