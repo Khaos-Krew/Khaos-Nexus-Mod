@@ -38,6 +38,7 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Sunken Temple, Void Sanctum and Sculk Hollow have unique E/D rooms and can appear from rank E.
 - The Hollow King is kept on the throne-room floor and inside the pillar ring.
 - GitHub CI runs the game tests on every push.
+- When FTB Teams is installed, members of the same team count as one hunter party for gate access, shared gate entry, and raid loot. Built-in parties still work when FTB Teams is absent.
 - The starter Hunter Card unlocks the hunter UI immediately.
 - Survival players can craft a Raid Altar from obsidian, gold and Rift Essence.
 

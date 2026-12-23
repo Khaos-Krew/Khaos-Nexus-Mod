@@ -30,6 +30,7 @@ Khaos Nexus is an anime-inspired RPG mod for Minecraft 1.21.1 (NeoForge). Ranked
 
 ## Works with your modpack (all optional)
 - Apotheosis, Apothic Attributes, Iron's Spells and Ars Nouveau class bonuses, plus FTB stages and Curios.
+- FTB Teams: members of the same team count as one hunter party for gates and raids. Built-in parties still work without FTB Teams.
 - Optional items when their mods are installed: an Ars Nouveau glyph and shard, a Relics necklace, and Artifacts curios.
 - L_Ender's Cataclysm bosses can appear in S-rank gates, with tuned health and damage, no arena griefing and a void rescue.
 - `/khaosnexus compat check` reports what was detected.

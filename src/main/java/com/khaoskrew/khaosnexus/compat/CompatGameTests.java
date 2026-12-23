@@ -24,6 +24,9 @@ public class CompatGameTests {
     public static void compatOffPathsAreInert(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         helper.assertTrue(ClassCompat.activeCount() == 0, "no companion mods in the test run, so no bonuses are live");
+        helper.assertTrue(FtbTeamsBridge.probe(player), "FTB Teams lookup stays safe when the mod is absent");
+        helper.assertTrue(FtbTeamsBridge.members(player).isEmpty(), "no FTB team members without FTB Teams");
+        helper.assertTrue(com.khaoskrew.khaosnexus.party.PartyService.size(player) == 1, "built-in parties stay solo without FTB Teams");
         int before = player.getAttributes().getSyncableAttributes().stream().mapToInt(a -> a.getModifiers().size()).sum();
         for (HunterClass c : HunterClass.values()) {
             ClassCompat.apply(player, c);

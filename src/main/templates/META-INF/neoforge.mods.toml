@@ -80,3 +80,10 @@ Khaos Nexus adds Nexus Gates, hunter ranks, classes, bounties, raids, and the Ne
     versionRange="*"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="ftbteams"
+    type="optional"
+    versionRange="*"
+    ordering="NONE"
+    side="BOTH"

@@ -350,7 +350,7 @@ public final class Config {
             .comment("Apotheosis and Apothic Attributes: class bonuses on Apothic attributes, the forge scale below and the rift rules below.")
             .define("apotheosis", true);
     public static final ModConfigSpec.BooleanValue COMPAT_FTB_TEAMS = SERVER_BUILDER
-            .comment("FTB Teams. Detection only. Parties stay on the built-in system.")
+            .comment("FTB Teams. When FTB Teams is installed, members of the same team count as one hunter party for gates and raids.")
             .define("ftbTeams", true);
     public static final ModConfigSpec.BooleanValue COMPAT_FTB_CHUNKS = SERVER_BUILDER
             .comment("FTB Chunks. Detection only.")
