@@ -6,7 +6,8 @@
   "min_rank": "E",
   "max_rank": "S",
   "pools": {
-    "linear": "khaosnexus:dungeon/void_sanctum/linear/start"
+    "linear": "khaosnexus:dungeon/void_sanctum/linear/start",
+    "branching": "khaosnexus:dungeon/void_sanctum/branching/start"
   },
   "biome_weights": [
     {

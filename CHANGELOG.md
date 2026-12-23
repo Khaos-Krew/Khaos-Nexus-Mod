@@ -28,6 +28,8 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Raid Altar, Personal Loot and Spire Gate textures now have carved stone, wood grain, rivets and glass detail.
 - Overgrown Ruin thorns now apply a short poison pulse.
 - Create Subway no longer points at missing dungeon pools.
+- Create Subway and Wroughtnaut Forge have their own entrance, combat, vault and boss rooms. Both themes stay optional.
+- Rank C and above use theme-specific branching layouts. E and D stay on the linear rooms.
 - Personal Loot opens as a personal chest screen.
 - Hunter's Path FTB chapter covers the card, first E gate, a skill point, and the Guild Desk.
 - README lists every dungeon theme.

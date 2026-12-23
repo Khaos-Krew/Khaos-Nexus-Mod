@@ -48,5 +48,9 @@
       "on": "floor",
       "chance": 0.003
     }
-  ]
+  ],
+  "pools": {
+    "linear": "khaosnexus:dungeon/create_subway/linear/start",
+    "branching": "khaosnexus:dungeon/create_subway/branching/start"
+  }
 }

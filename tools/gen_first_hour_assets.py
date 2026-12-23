@@ -363,6 +363,26 @@ THEMES = {
         "trim": "minecraft:bone_block",
         "seed": 100,
     },
+    "create_subway": {
+        "wall": ["minecraft:polished_andesite"] * 5 + ["minecraft:andesite", "minecraft:stone_bricks"],
+        "floor": ["minecraft:stone_bricks"] * 4 + ["minecraft:andesite"],
+        "ceil": "minecraft:polished_andesite",
+        "pillar": "minecraft:iron_block",
+        "accent": "minecraft:iron_block",
+        "light": "minecraft:lantern[hanging=true]",
+        "trim": "minecraft:rail",
+        "seed": 110,
+    },
+    "wroughtnaut_forge": {
+        "wall": ["minecraft:polished_andesite"] * 5 + ["minecraft:andesite", "minecraft:stone_bricks"],
+        "floor": ["minecraft:stone_bricks"] * 4 + ["minecraft:cracked_stone_bricks"],
+        "ceil": "minecraft:stone_bricks",
+        "pillar": "minecraft:iron_block",
+        "accent": "minecraft:lantern",
+        "light": "minecraft:lantern[hanging=true]",
+        "trim": "minecraft:iron_block",
+        "seed": 120,
+    },
 }
 
 
@@ -418,19 +438,19 @@ def lantern(p, x, z, theme):
     p.set(x, p.h - 2, z, theme["light"])
 
 
-def hall(theme_id, theme, name, w, d, doors, seed):
-    p = Piece(f"{theme_id}/linear/{name}", w, 6, d, seed)
+def hall(theme_id, theme, name, w, d, doors, seed, tier="linear"):
+    p = Piece(f"{theme_id}/{tier}/{name}", w, 6, d, seed)
     shell(p, theme)
     for s in doors:
-        door(p, s, f"khaosnexus:dungeon/{theme_id}/linear/rooms", theme)
+        door(p, s, f"khaosnexus:dungeon/{theme_id}/{tier}/rooms", theme)
     lantern(p, w // 2, d // 2, theme)
     p.save()
 
 
-def entrance(theme_id, theme, seed):
-    p = Piece(f"{theme_id}/linear/entrance", 13, 8, 13, seed)
+def entrance(theme_id, theme, seed, tier="linear"):
+    p = Piece(f"{theme_id}/{tier}/entrance", 13, 8, 13, seed)
     shell(p, theme)
-    door(p, "n", f"khaosnexus:dungeon/{theme_id}/linear/halls", theme)
+    door(p, "n", f"khaosnexus:dungeon/{theme_id}/{tier}/halls", theme)
     # Raised arrival dais and a pair of braziers so the room reads as an entry hall.
     p.fill(5, 0, 7, 7, 0, 9, theme["trim"])
     p.fill(4, 1, 8, 4, 2, 8, theme["pillar"])
@@ -442,11 +462,11 @@ def entrance(theme_id, theme, seed):
     p.save()
 
 
-def combat(theme_id, theme, seed):
-    p = Piece(f"{theme_id}/linear/combat_room", 17, 8, 17, seed)
+def combat(theme_id, theme, seed, tier="linear", doors="sn", name="combat_room"):
+    p = Piece(f"{theme_id}/{tier}/{name}", 17, 8, 17, seed)
     shell(p, theme)
-    door(p, "s", f"khaosnexus:dungeon/{theme_id}/linear/halls", theme)
-    door(p, "n", f"khaosnexus:dungeon/{theme_id}/linear/halls", theme)
+    for s in doors:
+        door(p, s, f"khaosnexus:dungeon/{theme_id}/{tier}/halls", theme)
     # Offset cover blocks, not a shared central pillar.
     p.fill(4, 1, 4, 5, 2, 5, theme["trim"])
     p.fill(11, 1, 11, 12, 2, 12, theme["trim"])
@@ -458,10 +478,10 @@ def combat(theme_id, theme, seed):
     p.save()
 
 
-def vault(theme_id, theme, seed):
-    p = Piece(f"{theme_id}/linear/loot_vault", 11, 7, 11, seed)
+def vault(theme_id, theme, seed, tier="linear"):
+    p = Piece(f"{theme_id}/{tier}/loot_vault", 11, 7, 11, seed)
     shell(p, theme)
-    door(p, "s", f"khaosnexus:dungeon/{theme_id}/linear/halls", theme)
+    door(p, "s", f"khaosnexus:dungeon/{theme_id}/{tier}/halls", theme)
     p.fill(3, 0, 3, 7, 0, 7, theme["trim"])
     p.fill(2, 1, 2, 2, 3, 2, theme["pillar"])
     p.fill(8, 1, 2, 8, 3, 2, theme["pillar"])
@@ -470,10 +490,10 @@ def vault(theme_id, theme, seed):
     p.save()
 
 
-def boss(theme_id, theme, seed):
-    p = Piece(f"{theme_id}/linear/boss_chamber", 23, 12, 23, seed)
+def boss(theme_id, theme, seed, tier="linear"):
+    p = Piece(f"{theme_id}/{tier}/boss_chamber", 23, 12, 23, seed)
     shell(p, theme)
-    door(p, "s", f"khaosnexus:dungeon/{theme_id}/linear/halls", theme)
+    door(p, "s", f"khaosnexus:dungeon/{theme_id}/{tier}/halls", theme)
     # Square dais and corner galleries, distinct from the default circular rift ring.
     p.fill(8, 0, 8, 14, 0, 14, theme["accent"])
     p.fill(10, 0, 10, 12, 0, 12, theme["trim"])
@@ -486,15 +506,15 @@ def boss(theme_id, theme, seed):
     p.save()
 
 
-def cap(theme_id, theme, seed):
-    p = Piece(f"{theme_id}/linear/dead_end", 5, 6, 4, seed)
+def cap(theme_id, theme, seed, tier="linear"):
+    p = Piece(f"{theme_id}/{tier}/dead_end", 5, 6, 4, seed)
     shell(p, theme)
     door(p, "s", "minecraft:empty", theme)
     p.set(2, 1, 1, theme["trim"])
     p.save()
 
 
-def pool(theme_id, name, entries, fallback):
+def pool(theme_id, name, entries, fallback, tier="linear"):
     data = {
         "fallback": fallback,
         "elements": [
@@ -502,7 +522,7 @@ def pool(theme_id, name, entries, fallback):
                 "weight": w,
                 "element": {
                     "element_type": "minecraft:single_pool_element",
-                    "location": f"khaosnexus:dungeon/{theme_id}/linear/{loc}",
+                    "location": f"khaosnexus:dungeon/{theme_id}/{tier}/{loc}",
                     "projection": "rigid",
                     "processors": "minecraft:empty",
                 },
@@ -510,7 +530,7 @@ def pool(theme_id, name, entries, fallback):
             for loc, w in entries
         ],
     }
-    path = os.path.join(POOL, theme_id, "linear", name + ".json")
+    path = os.path.join(POOL, theme_id, tier, name + ".json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
@@ -520,19 +540,29 @@ def pool(theme_id, name, entries, fallback):
 def dungeons():
     for theme_id, theme in THEMES.items():
         s = theme["seed"]
-        entrance(theme_id, theme, s + 1)
-        cap(theme_id, theme, s + 2)
-        hall(theme_id, theme, "hall_straight", 5, 9, "ns", s + 3)
-        hall(theme_id, theme, "hall_corner", 5, 5, "se", s + 4)
-        hall(theme_id, theme, "hall_long", 5, 15, "ns", s + 5)
-        combat(theme_id, theme, s + 6)
-        vault(theme_id, theme, s + 7)
-        boss(theme_id, theme, s + 8)
-        fb = f"khaosnexus:dungeon/{theme_id}/linear/caps"
-        pool(theme_id, "start", [("entrance", 1)], "minecraft:empty")
-        pool(theme_id, "halls", [("hall_straight", 4), ("hall_corner", 3), ("hall_long", 2)], fb)
-        pool(theme_id, "rooms", [("combat_room", 5), ("loot_vault", 2), ("boss_chamber", 1)], fb)
-        pool(theme_id, "caps", [("dead_end", 1)], "minecraft:empty")
+        for tier, extra in (("linear", 0), ("branching", 40)):
+            entrance(theme_id, theme, s + extra + 1, tier)
+            cap(theme_id, theme, s + extra + 2, tier)
+            hall(theme_id, theme, "hall_straight", 5, 9, "ns", s + extra + 3, tier)
+            hall(theme_id, theme, "hall_corner", 5, 5, "se", s + extra + 4, tier)
+            hall(theme_id, theme, "hall_long", 5, 15, "ns", s + extra + 5, tier)
+            combat(theme_id, theme, s + extra + 6, tier)
+            vault(theme_id, theme, s + extra + 7, tier)
+            boss(theme_id, theme, s + extra + 8, tier)
+            halls = [("hall_straight", 4), ("hall_corner", 3), ("hall_long", 2)]
+            rooms = [("combat_room", 5), ("loot_vault", 2), ("boss_chamber", 1)]
+            if tier == "branching":
+                hall(theme_id, theme, "hall_tee", 9, 5, "swe", s + extra + 11, tier)
+                hall(theme_id, theme, "hall_cross", 9, 9, "nswe", s + extra + 12, tier)
+                combat(theme_id, theme, s + extra + 13, tier, "nswe", "combat_hub")
+                combat(theme_id, theme, s + extra + 14, tier, "sw", "combat_side")
+                halls += [("hall_tee", 3), ("hall_cross", 1)]
+                rooms += [("combat_hub", 2), ("combat_side", 3)]
+            fb = f"khaosnexus:dungeon/{theme_id}/{tier}/caps"
+            pool(theme_id, "start", [("entrance", 1)], "minecraft:empty", tier)
+            pool(theme_id, "halls", halls, fb, tier)
+            pool(theme_id, "rooms", rooms, fb, tier)
+            pool(theme_id, "caps", [("dead_end", 1)], "minecraft:empty", tier)
 
 
 def village_hall():

@@ -118,9 +118,11 @@ public class CardGameTests {
     @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
     public static void earlyThemePoolsExist(GameTestHelper helper) {
         var registry = helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL);
-        for (String theme : new String[] {"rift_bastion", "frostbound_crypt", "overgrown_ruin", "scorched_forge", "sunken_temple", "void_sanctum", "sculk_hollow", "corrupted_cathedral", "crystal_cavern", "frostmaw_den"}) {
-            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "dungeon/" + theme + "/linear/start");
-            helper.assertTrue(registry.containsKey(id), "missing linear start pool for " + theme);
+        for (String theme : new String[] {"rift_bastion", "frostbound_crypt", "overgrown_ruin", "scorched_forge", "sunken_temple", "void_sanctum", "sculk_hollow", "corrupted_cathedral", "crystal_cavern", "frostmaw_den", "create_subway", "wroughtnaut_forge"}) {
+            var linear = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "dungeon/" + theme + "/linear/start");
+            var branching = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "dungeon/" + theme + "/branching/start");
+            helper.assertTrue(registry.containsKey(linear), "missing linear start pool for " + theme);
+            helper.assertTrue(registry.containsKey(branching), "missing branching start pool for " + theme);
         }
         helper.succeed();
     }

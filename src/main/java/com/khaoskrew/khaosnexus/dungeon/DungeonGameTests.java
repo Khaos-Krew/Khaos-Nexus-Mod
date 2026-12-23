@@ -60,6 +60,10 @@ public class DungeonGameTests {
         helper.assertTrue(ids.contains("rift_bastion") && ids.contains("frostbound_crypt") && ids.contains("overgrown_ruin"), "themes missing: " + ids);
         DungeonThemes.Theme subway = DungeonThemes.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "create_subway"));
         helper.assertTrue(subway == null || !subway.available(), "Create theme offered without Create");
+        DungeonThemes.Theme forge = DungeonThemes.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "wroughtnaut_forge"));
+        helper.assertTrue(forge == null || !forge.available(), "Wroughtnaut theme offered without Mowzie's Mobs");
+        DungeonThemes.Theme frostmaw = DungeonThemes.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "frostmaw_den"));
+        helper.assertTrue(frostmaw == null || !frostmaw.available(), "Frostmaw theme offered without Mowzie's Mobs");
         ServerLevel level = helper.getLevel();
         for (int i = 0; i < 40; i++) {
             var picked = DungeonThemes.pick(level, helper.absolutePos(BlockPos.ZERO), GateRank.C, level.getRandom());
@@ -81,6 +85,12 @@ public class DungeonGameTests {
         }
         DungeonService.release(dungeon, lease, layout.box());
         helper.assertTrue(ice > 50 && old == 0, "palette not applied: ice=" + ice + " blackstone=" + old);
+        DungeonInstances.Lease later = DungeonService.allocate(dungeon);
+        var bastion = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "rift_bastion");
+        DungeonService.Layout branched = DungeonService.build(dungeon, GateRank.C, later.origin(), dungeon.getRandom(), bastion);
+        helper.assertTrue(branched != null && branched.boss() != null && branched.spawn() != null, "C-rank branching build failed");
+        helper.assertTrue(branched.pieces() >= DungeonService.minPieces(GateRank.C), "C-rank dungeon too small: " + branched.pieces());
+        DungeonService.release(dungeon, later, branched.box());
         helper.succeed();
     }
 }

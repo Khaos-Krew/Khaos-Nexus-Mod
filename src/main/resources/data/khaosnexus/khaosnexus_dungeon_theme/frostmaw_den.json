@@ -9,7 +9,8 @@
     "mowziesmobs"
   ],
   "pools": {
-    "linear": "khaosnexus:dungeon/frostmaw_den/linear/start"
+    "linear": "khaosnexus:dungeon/frostmaw_den/linear/start",
+    "branching": "khaosnexus:dungeon/frostmaw_den/branching/start"
   },
   "biome_weights": [
     {
