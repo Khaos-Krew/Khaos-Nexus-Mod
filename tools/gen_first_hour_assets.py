@@ -481,7 +481,10 @@ def combat(theme_id, theme, seed, tier="linear", doors="sn", name="combat_room")
 def vault(theme_id, theme, seed, tier="linear"):
     p = Piece(f"{theme_id}/{tier}/loot_vault", 11, 7, 11, seed)
     shell(p, theme)
+    # Linear vaults sit on the only path, so they need an exit as well as an entrance.
     door(p, "s", f"khaosnexus:dungeon/{theme_id}/{tier}/halls", theme)
+    if tier == "linear":
+        door(p, "n", f"khaosnexus:dungeon/{theme_id}/{tier}/halls", theme)
     p.fill(3, 0, 3, 7, 0, 7, theme["trim"])
     p.fill(2, 1, 2, 2, 3, 2, theme["pillar"])
     p.fill(8, 1, 2, 8, 3, 2, theme["pillar"])

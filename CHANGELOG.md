@@ -34,6 +34,8 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Rank C and above use theme-specific branching layouts. E and D stay on the linear rooms.
 - Personal Loot opens as a personal chest screen.
 - Personal loot stays with its owner if the chest is broken or reloaded, and hoppers cannot pull it. Two hunters no longer overwrite the same chest.
+- Early E and D loot vaults have a second door, so a vault can sit on the path to the boss instead of sealing the dungeon.
+- Leaving a dungeon keeps the return point if the trip home fails, and a hunter stuck in the dungeon without a return point is sent to the overworld.
 - Hunter's Path FTB chapter covers the card, first E gate, a skill point, and the Guild Desk. Skill and desk steps complete from real progress, and rewards use `khaosnexus:hunter_xp`. Standalone Hunter's Path advancements still load when FTB Quests is absent.
 - README lists every dungeon theme.
 

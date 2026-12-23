@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -92,5 +93,109 @@ public class DungeonGameTests {
         helper.assertTrue(branched.pieces() >= DungeonService.minPieces(GateRank.C), "C-rank dungeon too small: " + branched.pieces());
         DungeonService.release(dungeon, later, branched.box());
         helper.succeed();
+    }
+
+    /** E and D layouts must have floors, a walkable path to the boss, and a leave that returns to the overworld. */
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform", timeoutTicks = 2400)
+    public static void earlyDungeonsAreWalkableAndReturnHome(GameTestHelper helper) {
+        ServerLevel found = DungeonService.level(helper.getLevel().getServer());
+        ServerLevel dungeon = found != null ? found : helper.getLevel();
+        var themes = java.util.List.of(
+                "rift_bastion", "frostbound_crypt", "overgrown_ruin", "sunken_temple",
+                "void_sanctum", "sculk_hollow", "corrupted_cathedral", "crystal_cavern");
+        int chests = 0;
+        for (GateRank rank : new GateRank[] {GateRank.E, GateRank.D}) {
+            for (String theme : themes) {
+                DungeonInstances.Lease lease = DungeonService.allocate(dungeon);
+                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, theme);
+                DungeonService.Layout layout = DungeonService.build(dungeon, rank, lease.origin(), dungeon.getRandom(), id);
+                helper.assertTrue(layout != null && layout.spawn() != null && layout.boss() != null,
+                        rank + " " + theme + " failed to build a spawn and boss");
+                helper.assertTrue(solidFloor(dungeon, layout.spawn()), rank + " " + theme + " spawn has no floor");
+                helper.assertTrue(solidFloor(dungeon, layout.boss()), rank + " " + theme + " boss room has no floor");
+                helper.assertTrue(reachable(dungeon, layout.spawn(), layout.boss()),
+                        rank + " " + theme + " boss room cannot be reached from the entrance");
+                chests += layout.loot().size();
+                for (BlockPos loot : layout.loot()) {
+                    helper.assertTrue(reachable(dungeon, layout.spawn(), loot) || reachable(dungeon, layout.spawn(), loot.above()),
+                            rank + " " + theme + " loot room cannot be reached");
+                }
+                DungeonService.release(dungeon, lease, layout.box());
+            }
+        }
+        helper.assertTrue(chests > 0, "early dungeons placed no loot chests");
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BlockPos gate = helper.absolutePos(new BlockPos(7, 1, 7));
+        DungeonInstances.Lease lease = DungeonService.allocate(dungeon);
+        DungeonService.Layout layout = DungeonService.build(dungeon, GateRank.E, lease.origin(), dungeon.getRandom(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KhaosNexus.MODID, "rift_bastion"));
+        helper.assertTrue(layout != null, "leave test dungeon failed to build");
+        net.minecraft.nbt.CompoundTag back = new net.minecraft.nbt.CompoundTag();
+        back.putString("Dim", "minecraft:overworld");
+        back.putLong("Pos", gate.asLong());
+        player.getPersistentData().put(DungeonService.RETURN, back);
+        player.teleportTo(layout.spawn().getX() + 0.5D, layout.spawn().getY(), layout.spawn().getZ() + 0.5D);
+        helper.assertTrue(DungeonService.sendBack(player), "leave found a return point");
+        helper.assertTrue(player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD,
+                "leaving a dungeon returns the hunter to the overworld");
+        helper.assertTrue(player.blockPosition().closerThan(gate, 8.0D), "leave returns the hunter to the gate");
+        DungeonService.release(dungeon, lease, layout.box());
+        helper.succeed();
+    }
+
+    private static boolean solidFloor(ServerLevel level, BlockPos feet) {
+        return level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
+                || level.getBlockState(feet).isFaceSturdy(level, feet, net.minecraft.core.Direction.UP);
+    }
+
+    private static boolean reachable(ServerLevel level, BlockPos start, BlockPos goal) {
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        java.util.HashSet<BlockPos> seen = new java.util.HashSet<>();
+        queue.add(start);
+        seen.add(start);
+        int steps = 0;
+        while (!queue.isEmpty() && steps++ < 20000) {
+            BlockPos at = queue.removeFirst();
+            if (at.closerThan(goal, 2.5D)) {
+                return true;
+            }
+            for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos next = at.relative(dir).above(dy);
+                    if (!seen.add(next) || !walkable(level, next)) {
+                        continue;
+                    }
+                    queue.add(next);
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean walkable(ServerLevel level, BlockPos feet) {
+        var below = level.getBlockState(feet.below());
+        var here = level.getBlockState(feet);
+        var head = level.getBlockState(feet.above());
+        boolean floor = sturdy(level, feet.below(), below) || sturdy(level, feet, here) || step(here)
+                || !below.getCollisionShape(level, feet.below()).isEmpty();
+        return floor && passable(level, feet, here) && passable(level, feet.above(), head);
+    }
+
+    private static boolean sturdy(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        return state.isFaceSturdy(level, pos, net.minecraft.core.Direction.UP);
+    }
+
+    private static boolean step(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.world.level.block.Blocks.SNOW)
+                || state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS)
+                || state.is(net.minecraft.world.level.block.Blocks.MOSS_CARPET);
+    }
+
+    private static boolean passable(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        return state.getCollisionShape(level, pos).isEmpty() || step(state)
+                || state.is(net.minecraft.world.level.block.Blocks.SOUL_LANTERN)
+                || state.is(net.minecraft.world.level.block.Blocks.LANTERN)
+                || state.is(net.minecraft.tags.BlockTags.CANDLES)
+                || state.is(net.minecraft.world.level.block.Blocks.SNOW);
     }
 }
