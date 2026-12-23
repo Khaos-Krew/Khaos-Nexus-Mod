@@ -144,6 +144,12 @@ public class HunterGameTests {
         if (!found) {
             helper.fail("the raid did not leave a personal loot chest");
         }
+        for (BlockPos check : BlockPos.betweenClosed(origin.offset(-3, -1, -3), origin.offset(3, 3, 3))) {
+            if (helper.getLevel().getBlockEntity(check) instanceof com.khaoskrew.khaosnexus.raid.PersonalLootBlockEntity loot) {
+                helper.assertTrue(loot.ownedBy(player), "personal loot belongs to the raider");
+                helper.assertTrue(!loot.isEmpty(), "personal loot chest holds the reward");
+            }
+        }
         helper.succeed();
     }
 

@@ -79,7 +79,7 @@
   "khaosnexus.bounty.raids_done": "Raid bounty complete. +%s Nexus Tokens.",
   "khaosnexus.bounty.spire_done": "Spire bounty complete. +%s Nexus Tokens.",
   "block.khaosnexus.raid_altar": "Raid Altar",
-  "block.khaosnexus.personal_loot": "Personal Loot",
+  "block.khaosnexus.personal_loot": "Personal Loot Chest",
   "khaosnexus.party.already": "You are already in a party.",
   "khaosnexus.party.created": "Party formed. Invite with /khaosnexus party invite.",
   "khaosnexus.party.leader_only": "Only the party leader can invite.",

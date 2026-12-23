@@ -16,7 +16,7 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 ### Dungeons, raids and props
 - Rift Bastion, Frostbound Crypt, Overgrown Ruin and Scorched Forge have unique E/D entrance, combat, vault and boss rooms.
 - Raid Altar, Personal Loot and Spire Gate have their own models and textures. `spire_portal` has an item model.
-- Raids fight in a small arena around the altar. Personal loot is a chest owned by that hunter.
+- Raids fight in a small arena around the altar. Personal loot is a chest owned by that hunter, opened like a loot chest.
 
 ### Hollow Crown
 - Underthrone travel opens at Spire floor 8, or with a Crown Shard.
@@ -28,6 +28,9 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Raid Altar, Personal Loot and Spire Gate textures now have carved stone, wood grain, rivets and glass detail.
 - Overgrown Ruin thorns now apply a short poison pulse.
 - Create Subway no longer points at missing dungeon pools.
+- Personal Loot opens as a personal chest screen.
+- Hunter's Path FTB chapter covers the card, first E gate, a skill point, and the Guild Desk.
+- README lists every dungeon theme.
 
 ### Remaining first-hour and arena work
 - Sunken Temple, Void Sanctum and Sculk Hollow have unique E/D rooms and can appear from rank E.

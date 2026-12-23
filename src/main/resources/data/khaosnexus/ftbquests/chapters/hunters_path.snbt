@@ -10,7 +10,7 @@
 	quests: [
 		{
 			id: "1A2B3C4D5E6F7101"
-			title: "Hold a Hunter Card"
+			title: "Take the Hunter Card"
 			icon: "khaosnexus:hunter_card"
 			x: 0.0d
 			y: 0.0d
@@ -28,58 +28,58 @@
 		}
 		{
 			id: "1A2B3C4D5E6F7102"
-			title: "Reach Hunter Rank D"
-			icon: "khaosnexus:rift_essence"
+			title: "Open the first E Gate"
+			icon: "khaosnexus:nexus_gate"
 			x: 2.0d
 			y: 0.0d
 			dependencies: ["1A2B3C4D5E6F7101"]
-			description: ["Clear E and D gates. A solo hunter can open a gate one rank above their own."]
+			description: ["Find a rank E Nexus Gate and clear its wave or dungeon."]
 			tasks: [{
 				id: "1A2B3C4D5E6F7202"
-				type: "khaosnexus:hunter_rank"
-				rank: "D"
+				type: "advancement"
+				advancement: "khaosnexus:hunters_path/clear_e_gate"
 			}]
 			rewards: [{
 				id: "1A2B3C4D5E6F7302"
 				type: "khaosnexus:hunter_xp"
-				amount: 15
+				amount: 10
 			}]
 		}
 		{
 			id: "1A2B3C4D5E6F7103"
-			title: "Reach Hunter Rank C"
-			icon: "khaosnexus:rift_core"
+			title: "Spend a skill point"
+			icon: "minecraft:experience_bottle"
 			x: 4.0d
 			y: 0.0d
 			dependencies: ["1A2B3C4D5E6F7102"]
+			description: ["Open the Hunter Card Skills tab (J) and spend one skill point."]
 			tasks: [{
 				id: "1A2B3C4D5E6F7203"
-				type: "khaosnexus:hunter_rank"
-				rank: "C"
+				type: "checkmark"
 			}]
 			rewards: [{
 				id: "1A2B3C4D5E6F7303"
-				type: "item"
-				item: { id: "khaosnexus:nexus_token", count: 4 }
+				type: "khaosnexus:hunter_xp"
+				amount: 10
 			}]
 		}
 		{
 			id: "1A2B3C4D5E6F7104"
-			title: "Spend Nexus Tokens"
-			icon: "khaosnexus:nexus_token"
+			title: "Visit the Guild Desk"
+			icon: "khaosnexus:guild_desk"
 			x: 2.0d
 			y: 2.0d
 			dependencies: ["1A2B3C4D5E6F7101"]
-			description: ["Guild Clerks and the Guild Desk buy Nexus Tokens for food, Rift Essence and Rift Cores."]
+			description: ["Find a Guild Desk in a village, or craft one, and use it to spend Nexus Tokens."]
 			tasks: [{
 				id: "1A2B3C4D5E6F7204"
 				type: "item"
-				item: { id: "khaosnexus:nexus_token" }
+				item: { id: "khaosnexus:guild_desk" }
 			}]
 			rewards: [{
 				id: "1A2B3C4D5E6F7304"
-				type: "xp"
-				xp: 20
+				type: "item"
+				item: { id: "khaosnexus:nexus_token", count: 3 }
 			}]
 		}
 	]

@@ -17,7 +17,14 @@ public final class HunterPathQuests {
         Path chapters = FMLPaths.CONFIGDIR.get().resolve("ftbquests").resolve("quests").resolve("chapters");
         Path dest = chapters.resolve("hunters_path.snbt");
         if (Files.exists(dest)) {
-            return;
+            try {
+                String existing = Files.readString(dest);
+                if (existing.contains("Open the first E Gate") && existing.contains("Visit the Guild Desk")) {
+                    return;
+                }
+            } catch (IOException ignored) {
+                return;
+            }
         }
         try (InputStream in = HunterPathQuests.class.getResourceAsStream("/data/khaosnexus/ftbquests/chapters/hunters_path.snbt")) {
             if (in == null) {
