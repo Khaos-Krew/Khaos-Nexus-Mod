@@ -16,7 +16,7 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 ### Dungeons, raids and props
 - Rift Bastion, Frostbound Crypt, Overgrown Ruin and Scorched Forge have unique E/D entrance, combat, vault and boss rooms.
 - Raid Altar, Personal Loot and Spire Gate have their own models and textures. `spire_portal` has an item model.
-- Raids fight in a small arena around the altar. Personal loot is a chest owned by that hunter, opened like a loot chest.
+- Raids fight in a small contained arena around the altar. The boss is pulled back if it leaves. Personal loot is a chest owned by that hunter, opened like a loot chest.
 
 ### Hollow Crown
 - Underthrone travel opens at Spire floor 8, or with a Crown Shard.

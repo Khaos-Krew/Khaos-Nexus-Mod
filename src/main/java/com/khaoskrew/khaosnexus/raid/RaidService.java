@@ -31,8 +31,10 @@ import net.neoforged.neoforge.event.EventHooks;
 public final class RaidService {
     public static final String BOSS = "khaosnexus_raid";
     public static final String PARTY = "khaosnexus_raid_party";
+    public static final String ARENA = "khaosnexus_raid_arena";
     private static final Map<UUID, Map<UUID, Float>> DAMAGE = new ConcurrentHashMap<>();
     private static final int ARENA_RADIUS = 5;
+    private static final int ARENA_HEIGHT = 6;
 
     private RaidService() {}
 
@@ -47,6 +49,10 @@ public final class RaidService {
             return false;
         }
         if (!(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        if (activeBossNear(level, pos)) {
+            player.displayClientMessage(Component.translatable("khaosnexus.raid.already"), false);
             return false;
         }
         buildArena(level, pos);
@@ -67,6 +73,8 @@ public final class RaidService {
         boss.setCustomName(Component.translatable("khaosnexus.raid.boss"));
         boss.setPersistenceRequired();
         boss.getPersistentData().putBoolean(BOSS, true);
+        boss.getPersistentData().putLong(ARENA, pos.asLong());
+        boss.restrictTo(pos, ARENA_RADIUS - 1);
         rememberParty(boss, player);
         if (!level.addFreshEntity(boss)) {
             return false;
@@ -93,7 +101,6 @@ public final class RaidService {
     public static void buildArena(ServerLevel level, BlockPos altar) {
         BlockState floor = Blocks.POLISHED_BLACKSTONE.defaultBlockState();
         BlockState wall = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
         for (int x = -ARENA_RADIUS; x <= ARENA_RADIUS; x++) {
             for (int z = -ARENA_RADIUS; z <= ARENA_RADIUS; z++) {
                 BlockPos ground = altar.offset(x, -1, z);
@@ -102,7 +109,7 @@ public final class RaidService {
                 }
                 boolean edge = Math.abs(x) == ARENA_RADIUS || Math.abs(z) == ARENA_RADIUS;
                 if (!edge) {
-                    for (int y = 0; y <= 3; y++) {
+                    for (int y = 0; y <= ARENA_HEIGHT; y++) {
                         BlockPos air = altar.offset(x, y, z);
                         if (!air.equals(altar) && level.getBlockState(air).canBeReplaced()) {
                             level.setBlockAndUpdate(air, Blocks.AIR.defaultBlockState());
@@ -110,23 +117,48 @@ public final class RaidService {
                     }
                     continue;
                 }
-                for (int y = 0; y <= 3; y++) {
+                for (int y = 0; y <= ARENA_HEIGHT; y++) {
                     BlockPos post = altar.offset(x, y, z);
                     if (post.equals(altar)) {
                         continue;
                     }
                     if (level.getBlockState(post).isAir() || level.getBlockState(post).canBeReplaced()) {
-                        boolean corner = Math.abs(x) == ARENA_RADIUS && Math.abs(z) == ARENA_RADIUS;
-                        level.setBlockAndUpdate(post, corner || y == 3 ? wall : bars);
+                        level.setBlockAndUpdate(post, wall);
                     }
                 }
             }
         }
         BlockPos light = altar.offset(0, 3, 0);
         if (level.getBlockState(light).isAir()) {
-            level.setBlockAndUpdate(altar.offset(ARENA_RADIUS, 3, 0), Blocks.LANTERN.defaultBlockState());
-            level.setBlockAndUpdate(altar.offset(-ARENA_RADIUS, 3, 0), Blocks.LANTERN.defaultBlockState());
+            level.setBlockAndUpdate(altar.offset(ARENA_RADIUS, ARENA_HEIGHT, 0), Blocks.LANTERN.defaultBlockState());
+            level.setBlockAndUpdate(altar.offset(-ARENA_RADIUS, ARENA_HEIGHT, 0), Blocks.LANTERN.defaultBlockState());
         }
+    }
+
+    public static boolean activeBossNear(ServerLevel level, BlockPos altar) {
+        return !level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(altar).inflate(ARENA_RADIUS + 2, ARENA_HEIGHT + 2, ARENA_RADIUS + 2),
+                mob -> mob.getPersistentData().getBoolean(BOSS) && mob.isAlive()).isEmpty();
+    }
+
+    /** Pull a raid boss back if it leaves the altar arena. */
+    public static void contain(Mob boss) {
+        if (!boss.getPersistentData().getBoolean(BOSS) || !boss.getPersistentData().contains(ARENA)) {
+            return;
+        }
+        BlockPos altar = BlockPos.of(boss.getPersistentData().getLong(ARENA));
+        double cx = altar.getX() + 0.5D;
+        double cz = altar.getZ() + 0.5D;
+        double dx = boss.getX() - cx;
+        double dz = boss.getZ() - cz;
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        double max = ARENA_RADIUS - 1.25D;
+        boolean outside = dist > max || boss.getY() < altar.getY() - 1.0D || boss.getY() > altar.getY() + ARENA_HEIGHT;
+        if (!outside) {
+            return;
+        }
+        boss.teleportTo(cx, altar.getY() + 1.0D, cz);
+        boss.setDeltaMovement(0.0D, 0.0D, 0.0D);
+        boss.restrictTo(altar, ARENA_RADIUS - 1);
     }
 
     public static void recordDamage(Mob boss, ServerPlayer player, float amount) {

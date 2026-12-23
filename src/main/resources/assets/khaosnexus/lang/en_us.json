@@ -94,6 +94,7 @@
   "khaosnexus.raid.need_party": "A raid needs at least %s players.",
   "khaosnexus.raid.too_many": "A raid party can have at most %s players.",
   "khaosnexus.raid.started": "Raid started. Party size %s. The boss is scaling with you.",
+  "khaosnexus.raid.already": "A raid is already underway at this altar.",
   "khaosnexus.raid.boss": "Raid Boss",
   "khaosnexus.raid.lockout": "You already took raid loot this week. You can still help.",
   "khaosnexus.raid.loot": "Your personal loot chest is beside you.",

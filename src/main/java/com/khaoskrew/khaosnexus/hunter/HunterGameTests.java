@@ -133,7 +133,14 @@ public class HunterGameTests {
         if (bosses.isEmpty()) {
             helper.fail("raid boss did not spawn");
         }
-        bosses.get(0).hurt(player.damageSources().playerAttack(player), 10000.0F);
+        helper.assertTrue(helper.getLevel().getBlockState(pos.offset(5, 1, 0)).is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS),
+                "raid arena wall");
+        var boss = bosses.get(0);
+        boss.teleportTo(pos.getX() + 12.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D);
+        com.khaoskrew.khaosnexus.raid.RaidService.contain(boss);
+        helper.assertTrue(boss.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 1.0D, pos.getZ() + 0.5D) < 36.0D, "raid boss stays in the arena");
+        helper.assertFalse(RaidService.start(player, pos), "a second raid cannot start while the first boss lives");
+        boss.hurt(player.damageSources().playerAttack(player), 10000.0F);
         BlockPos origin = player.blockPosition();
         boolean found = false;
         for (BlockPos check : BlockPos.betweenClosed(origin.offset(-3, -1, -3), origin.offset(3, 3, 3))) {
