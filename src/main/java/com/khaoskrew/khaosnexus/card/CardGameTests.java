@@ -108,10 +108,35 @@ public class CardGameTests {
     public static void guildDeskSpendsTokens(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         helper.setBlock(new net.minecraft.core.BlockPos(3, 1, 3), HunterCard.GUILD_DESK.get());
+        var offers = GuildDeskShop.stock();
+        helper.assertTrue(offers.size() == 3, "desk sells three early goods");
+        helper.assertTrue(offers.get(0).getBaseCostA().getCount() == GuildDeskShop.ESSENCE_COST
+                && offers.get(0).getResult().is(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_ESSENCE.get()), "essence offer");
+        helper.assertTrue(offers.get(1).getResult().is(HunterCard.FAINT_GATE_COMPASS.get()), "compass offer");
+        helper.assertTrue(offers.get(2).getResult().is(HunterCard.CARD.get()), "backup card offer");
+        helper.assertTrue(GuildDeskShop.ESSENCE_COST <= 4 && GuildDeskShop.COMPASS_COST <= 4 && GuildDeskShop.CARD_COST <= 4,
+                "a first-hour hunter can afford one item");
         player.getInventory().add(new net.minecraft.world.item.ItemStack(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 3));
-        helper.useBlock(new net.minecraft.core.BlockPos(3, 1, 3), player);
-        helper.assertTrue(player.getInventory().countItem(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_ESSENCE.get()) >= 2, "desk sold essence for tokens");
-        helper.assertTrue(player.getInventory().countItem(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get()) == 0, "tokens were spent");
+        helper.assertTrue(GuildDeskShop.buy(player, offers.get(0).getResult(), GuildDeskShop.ESSENCE_COST), "desk sold essence for tokens");
+        helper.assertTrue(player.getInventory().countItem(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_ESSENCE.get()) >= 2, "essence received");
+        helper.assertTrue(player.getInventory().countItem(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get()) == 1, "two tokens were spent");
+        helper.assertTrue(GuildDeskShop.buy(player, new net.minecraft.world.item.ItemStack(HunterCard.CARD.get()), GuildDeskShop.CARD_COST) == false,
+                "one leftover token cannot buy a card");
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 2));
+        helper.assertTrue(GuildDeskShop.buy(player, new net.minecraft.world.item.ItemStack(HunterCard.FAINT_GATE_COMPASS.get()), GuildDeskShop.COMPASS_COST),
+                "desk sold a faint gate compass");
+        helper.assertTrue(player.getInventory().countItem(HunterCard.FAINT_GATE_COMPASS.get()) == 1, "compass received");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = KhaosNexus.MODID, template = "gate_platform")
+    public static void faintGateCompassFindsNearbyGate(GameTestHelper helper) {
+        var pos = new net.minecraft.core.BlockPos(2, 1, 2);
+        helper.setBlock(pos, com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_GATE.get());
+        var gate = FaintGateCompassItem.nearest(helper.getLevel(), helper.absolutePos(pos), FaintGateCompassItem.RANGE);
+        helper.assertTrue(gate != null, "compass finds a nearby Nexus Gate");
+        helper.assertTrue(FaintGateCompassItem.nearest(helper.getLevel(), helper.absolutePos(pos).offset(400, 0, 0), 16) == null,
+                "faint compass ignores gates outside its short range");
         helper.succeed();
     }
 

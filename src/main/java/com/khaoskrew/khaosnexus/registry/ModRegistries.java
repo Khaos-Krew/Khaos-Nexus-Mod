@@ -133,6 +133,7 @@ public final class ModRegistries {
                         com.khaoskrew.khaosnexus.compat.items.CompatItems.ITEMS.getEntries().forEach(e -> output.accept(e.get()));
                         output.accept(NEXUS_TOKEN.get());
                         output.accept(com.khaoskrew.khaosnexus.card.HunterCard.CARD.get());
+                        output.accept(com.khaoskrew.khaosnexus.card.HunterCard.FAINT_GATE_COMPASS.get());
                         output.accept(com.khaoskrew.khaosnexus.card.HunterCard.GUILD_DESK_ITEM.get());
                         output.accept(com.khaoskrew.khaosnexus.forge.HunterForge.FORGE_ITEM.get());
                         output.accept(com.khaoskrew.khaosnexus.forge.HunterForge.RIFT_ESSENCE.get());

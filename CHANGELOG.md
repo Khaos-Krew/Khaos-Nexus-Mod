@@ -11,6 +11,7 @@ The Hollow Crown update, plus first-hour fixes so a solo hunter can start withou
 - Hunter's Path advancements cover the starter card, class pick, first E clear and rank D.
 - Villages staff a Guild Clerk at a Guild Desk.
 - Guild Desk and Guild Clerk shops buy Nexus Tokens for food, Rift Essence and Rift Cores.
+- The Guild Desk opens a trade screen for Java and Bedrock players: 2 tokens for 2 Rift Essence, 3 tokens for a Faint Gate Compass, 3 tokens for a backup Hunter Card.
 - Docs match the starter Hunter Card.
 
 ### Dungeons, raids and props

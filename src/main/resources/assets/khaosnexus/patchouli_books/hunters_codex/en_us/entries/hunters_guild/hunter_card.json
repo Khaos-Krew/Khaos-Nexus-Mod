@@ -12,7 +12,7 @@
       "type": "patchouli:crafting",
       "recipe": "khaosnexus:hunter_card",
       "recipe2": "khaosnexus:guild_desk",
-      "text": "Villages staff a $(l)Guild Clerk$() at a $(l)Guild Desk$(). You can also place a desk beside an unemployed villager. Clerks sell cards for one emerald and buy $(l)Nexus Tokens$() for food, Rift Essence and Rift Cores. Use a Guild Desk to spend tokens even without a clerk."
+      "text": "Villages staff a $(l)Guild Clerk$() at a $(l)Guild Desk$(). You can also place a desk beside an unemployed villager. Clerks sell cards for one emerald and buy $(l)Nexus Tokens$() for food, Rift Essence and Rift Cores. Use a Guild Desk to open its token shop: 2 Rift Essence for 2 tokens, a $(l)Faint Gate Compass$() for 3 tokens, or a backup Hunter Card for 3 tokens."
     }
   ]
 }

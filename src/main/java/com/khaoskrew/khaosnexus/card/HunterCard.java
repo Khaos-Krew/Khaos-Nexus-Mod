@@ -50,6 +50,8 @@ public final class HunterCard {
     public static final DeferredItem<BlockItem> GUILD_DESK_ITEM = ITEMS.registerSimpleBlockItem(GUILD_DESK);
     public static final DeferredItem<HunterCardItem> CARD = ITEMS.register("hunter_card",
             () -> new HunterCardItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<FaintGateCompassItem> FAINT_GATE_COMPASS = ITEMS.register("faint_gate_compass",
+            () -> new FaintGateCompassItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
     public static final DeferredHolder<PoiType, PoiType> GUILD_DESK_POI = POI.register("guild_desk",
             () -> new PoiType(ImmutableSet.copyOf(GUILD_DESK.get().getStateDefinition().getPossibleStates()), 1, 1));
@@ -115,6 +117,9 @@ public final class HunterCard {
         event.getTrades().get(3).add((trader, random) -> new MerchantOffer(new ItemCost(Items.EMERALD, 12),
                 new ItemStack(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get()), 6, 10, 0.05F));
         // Early Nexus Token sink: clerks buy tokens for supplies and rift materials.
+        event.getTrades().get(1).add((trader, random) -> new MerchantOffer(
+                new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 3),
+                new ItemStack(FAINT_GATE_COMPASS.get()), 8, 2, 0.05F));
         event.getTrades().get(1).add((trader, random) -> new MerchantOffer(
                 new ItemCost(com.khaoskrew.khaosnexus.registry.ModRegistries.NEXUS_TOKEN.get(), 2),
                 new ItemStack(Items.COOKED_BEEF, 4), 16, 2, 0.05F));

@@ -24,7 +24,7 @@ Khaos Nexus is an anime-inspired RPG mod for Minecraft 1.21.1 (NeoForge). Ranked
 - **Raids** for parties of up to 5, fought in a small arena around a craftable Raid Altar, with a personal loot chest and a lockout.
 - **Hunter Card** with profile, nearby gates, skills and forge tabs, plus a cooldown HUD. New hunters receive a starter card on first join. Replacements come from a Guild Clerk, a Guild Desk, or the backup recipe.
 - **Hunter's Path:** always-on advancements walk a new hunter through the card, class, first E gate and rank D. FTB Quests servers also get a matching Hunter's Path chapter.
-- **Guild Desk shop:** spend Nexus Tokens for Rift Essence and Rift Cores. Guild Clerks buy tokens for food and materials.
+- **Guild Desk shop:** spend Nexus Tokens for Rift Essence, a Faint Gate Compass, and a backup Hunter Card. The trade screen works for Java and Bedrock players. Guild Clerks buy tokens for food and materials.
 - **Hunter Forge:** upgrade gear and class weapons with tiered materials, Rift Essence and Rift Cores.
 - **Bosses:** the Khaos Warden of the Rift and the Spire Guardian, each with special attacks and an enrage phase.
 
